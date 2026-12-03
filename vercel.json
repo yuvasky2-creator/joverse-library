@@ -5,6 +5,14 @@
       "destination": "/api/roblox"
     },
     {
+      "source": "/api/track",
+      "destination": "/api/stats?__endpoint=track"
+    },
+    {
+      "source": "/api/heartbeat",
+      "destination": "/api/stats?__endpoint=heartbeat"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/:path*"
     },

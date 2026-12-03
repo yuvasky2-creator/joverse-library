@@ -46,7 +46,6 @@ export interface SiteConfig {
     headline: string;
     subheadline: string;
     discordInvite: string;
-    whatsappNumber: string;
   };
   audioDemo: {
     title: string;
@@ -68,7 +67,6 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     subheadline:
       "Audio Bypass Transcoder, Manual 9-Band EQ Editor, Build Showcase Gallery, dan Roblox Map Creation oleh Joverse Studio.",
     discordInvite: "https://discord.gg/BrRNSzxTEW",
-    whatsappNumber: "6285888252277",
   },
   audioDemo: {
     title: "DJ NEGORO ANGIN",

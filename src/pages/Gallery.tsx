@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { Tilt3DCard, Reveal3D } from "@/components/ui/MotionPrimitives";
 import {
   Images,
   Heart,
@@ -509,18 +510,19 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredAlbums.map((album) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          {filteredAlbums.map((album, albIdx) => {
             const hasLiked = album.likedUserIds.includes(currentUserId);
             const coverImage = album.images[0]?.url || "";
             const previewThumbnails = album.images.slice(1, 4);
             const extraCount = Math.max(0, album.images.length - 4);
 
             return (
-              <div
-                key={album.id}
-                className="group rounded-2xl bg-zinc-950/80 border border-white/10 hover:border-white/25 transition-all overflow-hidden flex flex-col shadow-xl hover:shadow-2xl"
-              >
+              <Reveal3D key={album.id} delayMs={albIdx * 60} className="h-full">
+                <Tilt3DCard intensity={5} className="h-full">
+                  <div
+                    className="group h-full rounded-2xl bg-zinc-950/80 border border-white/10 hover:border-white/25 transition-colors overflow-hidden flex flex-col shadow-xl hover:shadow-2xl"
+                  >
                 {/* Main Cover Image Container (Full Image Visible, No Cropping + Ambient Backdrop) */}
                 <div
                   className="relative aspect-video w-full bg-zinc-950 cursor-pointer overflow-hidden flex items-center justify-center group"
@@ -667,7 +669,9 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
                     </div>
                   </div>
                 </div>
-              </div>
+                  </div>
+                </Tilt3DCard>
+              </Reveal3D>
             );
           })}
         </div>

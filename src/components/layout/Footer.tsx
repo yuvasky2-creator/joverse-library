@@ -1,5 +1,5 @@
 import React from "react";
-import { Shield, ExternalLink, Heart, PhoneCall } from "lucide-react";
+import { Shield, ExternalLink, Heart, MessageSquare } from "lucide-react";
 import { getSiteConfig } from "@/config/siteConfig";
 
 interface FooterProps {
@@ -160,13 +160,13 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
                 </li>
                 <li>
                   <a
-                    href={`https://wa.me/${config.branding.whatsappNumber}?text=${encodeURIComponent("Halo Joverse Studio! Saya ingin bertanya mengenai layanan pembuatan map Roblox.")}`}
+                    href={config.branding.discordInvite}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
                   >
-                    <PhoneCall className="w-3 h-3 text-emerald-400" />
-                    <span>WhatsApp Studio</span>
+                    <MessageSquare className="w-3 h-3 text-zinc-300" />
+                    <span>Open Ticket Discord</span>
                   </a>
                 </li>
               </ul>
@@ -177,7 +177,7 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
         {/* Bottom copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 font-mono">
           <div>
-            &copy; 2026 JOVERSE LIBRARY &middot; Joverse Studio Development. Hak cipta dilindungi.
+            &copy; 2026 JOVERSE LIBRARY &middot; JOVERSE STUDIO. Hak cipta dilindungi.
           </div>
           <div className="flex items-center gap-1 text-zinc-400">
             <span>Dibuat untuk kreator Roblox</span>

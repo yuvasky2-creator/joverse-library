@@ -12,6 +12,7 @@ import {
   Images,
 } from "lucide-react";
 import { FeedbackAndLikeSection } from "@/components/home/FeedbackAndLikeSection";
+import { Tilt3DCard, Reveal3D } from "@/components/ui/MotionPrimitives";
 import { getSiteConfig } from "@/config/siteConfig";
 
 const Hero3DStage = lazy(() => import("@/components/home/Hero3DStage"));
@@ -104,7 +105,7 @@ export const Home: React.FC<HomeProps> = ({ onRouteChange }) => {
     },
     {
       q: "Bagaimana cara memesan jasa pembuatan Map Roblox?",
-      a: "Buka tab Pricing untuk melihat paket Map Hangout, Map Ekspedisi, dan Map Obstacle, lalu klik 'Order via WhatsApp' atau gunakan QRIS Gopay Merchant resmi kami.",
+      a: "Buka tab Pricing untuk melihat paket Map Hangout, Map Ekspedisi, dan Map Obstacle, lalu klik 'Order via Discord Ticket' untuk open ticket di server Discord resmi Joverse Studio.",
     },
     {
       q: "Bagaimana cara melihat karya map Roblox Joverse Studio?",
@@ -238,37 +239,40 @@ export const Home: React.FC<HomeProps> = ({ onRouteChange }) => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {CORE_TOOLS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onRouteChange(t.id)}
-              className="group card-interactive text-left p-6 rounded-2xl bg-zinc-900/80 hover:bg-zinc-900 border border-white/10 hover:border-white/25 flex flex-col justify-between shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center">
-                    {t.icon}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+          {CORE_TOOLS.map((t, idx) => (
+            <Reveal3D key={t.id} delayMs={idx * 55} className="h-full">
+              <Tilt3DCard intensity={6} className="h-full">
+                <button
+                  type="button"
+                  onClick={() => onRouteChange(t.id)}
+                  className="nav-click-fx group h-full w-full text-left p-6 rounded-2xl bg-zinc-900/80 hover:bg-zinc-900 border border-white/10 hover:border-white/25 flex flex-col justify-between shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center">
+                        {t.icon}
+                      </div>
+                      <span className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider px-2 py-0.5 rounded bg-black/40 border border-white/5">
+                        {t.badge}
+                      </span>
+                    </div>
+
+                    <h3 className="text-base font-bold text-white group-hover:text-zinc-200 transition-colors font-['Sora']">
+                      {t.label}
+                    </h3>
+                    <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
+                      {t.desc}
+                    </p>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider px-2 py-0.5 rounded bg-black/40 border border-white/5">
-                    {t.badge}
-                  </span>
-                </div>
 
-                <h3 className="text-base font-bold text-white group-hover:text-zinc-200 transition-colors font-['Sora']">
-                  {t.label}
-                </h3>
-                <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
-                  {t.desc}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-3 border-t border-white/5 flex items-center gap-1.5 text-xs font-semibold text-zinc-300 group-hover:text-white transition-colors">
-                <span>Buka {t.label}</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </button>
+                  <div className="mt-6 pt-3 border-t border-white/5 flex items-center gap-1.5 text-xs font-semibold text-zinc-300 group-hover:text-white transition-colors">
+                    <span>Buka {t.label}</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </button>
+              </Tilt3DCard>
+            </Reveal3D>
           ))}
         </div>
       </section>

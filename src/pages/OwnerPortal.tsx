@@ -663,12 +663,11 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
             <div className="p-4 rounded-xl bg-zinc-900 border border-white/10 space-y-4">
               <div className="flex items-center gap-4">
                 <div className="w-20 h-20 bg-white p-1 rounded-lg shrink-0 flex items-center justify-center">
-                  <img src={qrisImg} alt="QRIS Gopay Merchant JOVERSE STUDIO DEVELOPMEN" width={450} height={450} className="w-full h-full object-contain" />
+                  <img src={qrisImg} alt="QRIS Gopay Merchant JOVERSE STUDIO" width={450} height={450} className="w-full h-full object-contain" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-white">JOVERSE STUDIO DEVELOPMEN</h4>
-                  <div className="text-xs text-zinc-400 font-mono mt-0.5">NMID: ID1025427438631</div>
-                  <div className="text-[11px] text-zinc-400 font-mono mt-0.5">Terminal A01 &middot; Dicetak oleh: 93600914</div>
+                  <h4 className="text-sm font-bold text-white">JOVERSE STUDIO</h4>
+                  <div className="text-xs text-zinc-400 mt-0.5">Pembayaran resmi QRIS GoPay Merchant · Konfirmasi wajib melalui Open Ticket Discord Joverse Studio.</div>
                 </div>
               </div>
 

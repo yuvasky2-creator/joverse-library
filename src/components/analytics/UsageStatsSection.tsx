@@ -5,6 +5,7 @@ import {
   ServerHealthStatus,
   EMPTY_GLOBAL_STATS,
 } from "@/services/analytics/GlobalStatsService";
+import { Tilt3DCard, Reveal3D } from "@/components/ui/MotionPrimitives";
 import {
   TrendingUp,
   Activity,
@@ -325,37 +326,43 @@ export const UsageStatsSection: React.FC = () => {
       )}
 
       {/* ── PER-TOOL COUNTERS (ONLY 2 OFFICIAL TOOLS: BYPASS & EDITOR) ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-5 rounded-xl bg-zinc-950/80 border border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0">
-              <Zap className="w-4 h-4" />
+      <Reveal3D>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Tilt3DCard intensity={5}>
+            <div className="p-5 rounded-xl bg-zinc-950/80 border border-white/10 hover:border-white/25 transition-colors flex items-center justify-between">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0">
+                  <Zap className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-white font-['Sora']">Bypass Transcoder</div>
+                  <div className="text-[11px] text-zinc-400">Algoritma Semitone, Speed Scaling &amp; DSP</div>
+                </div>
+              </div>
+              <div className="text-xl font-black text-white font-mono tabular-nums">
+                {animBypass.toLocaleString("id-ID")}
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-bold text-white font-['Sora']">Bypass Transcoder</div>
-              <div className="text-[11px] text-zinc-400">Algoritma Semitone, Speed Scaling &amp; DSP</div>
-            </div>
-          </div>
-          <div className="text-xl font-black text-white font-mono tabular-nums">
-            {animBypass.toLocaleString("id-ID")}
-          </div>
-        </div>
+          </Tilt3DCard>
 
-        <div className="p-5 rounded-xl bg-zinc-950/80 border border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0">
-              <Sliders className="w-4 h-4" />
+          <Tilt3DCard intensity={5}>
+            <div className="p-5 rounded-xl bg-zinc-950/80 border border-white/10 hover:border-white/25 transition-colors flex items-center justify-between">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white shrink-0">
+                  <Sliders className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-white font-['Sora']">Manual 9-Band EQ</div>
+                  <div className="text-[11px] text-zinc-400">DJ Filter, Cut/Trim &amp; Spatial Clarity</div>
+                </div>
+              </div>
+              <div className="text-xl font-black text-white font-mono tabular-nums">
+                {animEditor.toLocaleString("id-ID")}
+              </div>
             </div>
-            <div>
-              <div className="text-sm font-bold text-white font-['Sora']">Manual 9-Band EQ</div>
-              <div className="text-[11px] text-zinc-400">DJ Filter, Cut/Trim &amp; Spatial Clarity</div>
-            </div>
-          </div>
-          <div className="text-xl font-black text-white font-mono tabular-nums">
-            {animEditor.toLocaleString("id-ID")}
-          </div>
+          </Tilt3DCard>
         </div>
-      </div>
+      </Reveal3D>
 
       {/* ── 7-DAY USAGE CHART & LIVE FEED ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

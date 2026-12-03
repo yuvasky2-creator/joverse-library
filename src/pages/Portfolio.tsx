@@ -15,6 +15,7 @@ import {
   Activity,
 } from "lucide-react";
 import { fetchRobloxPortfolio, RealtimeRobloxMap } from "@/services/robloxService";
+import { Tilt3DCard, Reveal3D } from "@/components/ui/MotionPrimitives";
 
 interface PortfolioProps {
   onNotify?: (msg: string, type?: "success" | "error" | "info") => void;
@@ -232,14 +233,15 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onNotify }) => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredMaps.map((item) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          {filteredMaps.map((item, mapIdx) => {
             const isPublished = item.status === "published";
             return (
-              <div
-                key={item.id}
-                className="group rounded-2xl bg-zinc-900/80 border border-white/10 hover:border-white/25 overflow-hidden transition-all duration-300 flex flex-col justify-between shadow-xl hover:-translate-y-1"
-              >
+              <Reveal3D key={item.id} delayMs={mapIdx * 60} className="h-full">
+                <Tilt3DCard intensity={5} className="h-full">
+                  <div
+                    className="group h-full rounded-2xl bg-zinc-900/80 border border-white/10 hover:border-white/25 overflow-hidden transition-colors duration-200 flex flex-col justify-between shadow-xl"
+                  >
                 <div>
                   {/* Map Image Thumbnail Real-Time */}
                   <div className="relative aspect-video w-full bg-zinc-950 overflow-hidden border-b border-white/5">
@@ -360,7 +362,9 @@ export const Portfolio: React.FC<PortfolioProps> = ({ onNotify }) => {
                     </button>
                   )}
                 </div>
-              </div>
+                  </div>
+                </Tilt3DCard>
+              </Reveal3D>
             );
           })}
         </div>
