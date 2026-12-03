@@ -743,10 +743,137 @@ details[open] summary::after {
   animation: clickRipplePop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Living 3D Ambient Background Effects (GPU transform + opacity only) */
+@keyframes orbFloatA {
+  0%, 100% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes orbFloatB {
+  0%, 100% {
+    transform: translate3d(6%, 4%, 0) scale(1.05);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(-7%, -5%, 0) scale(0.95);
+    opacity: 0.75;
+  }
+}
+
+@keyframes gridHorizonGlide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 64px, 0);
+  }
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.ambient-orb-1 {
+  top: -14%;
+  left: -8%;
+  width: min(62vw, 720px);
+  height: min(62vw, 720px);
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 45%, transparent 72%);
+  animation: orbFloatA 16s ease-in-out infinite;
+}
+
+.ambient-orb-2 {
+  bottom: -18%;
+  right: -10%;
+  width: min(65vw, 760px);
+  height: min(65vw, 760px);
+  background: radial-gradient(circle, rgba(74, 222, 128, 0.075) 0%, rgba(123, 97, 255, 0.04) 45%, transparent 72%);
+  animation: orbFloatB 20s ease-in-out infinite;
+}
+
+.ambient-grid-stage {
+  position: absolute;
+  inset: 38% -15% -15% -15%;
+  perspective: 650px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 1) 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 1) 100%);
+}
+
+.ambient-grid-plane {
+  position: absolute;
+  inset: -64px 0 0 0;
+  transform-origin: center top;
+  transform: rotateX(68deg);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+  will-change: transform;
+}
+
+.ambient-grid-move {
+  animation: gridHorizonGlide 3.2s linear infinite;
+}
+
+/* 3D Orbital Ring Animations for Hero & Pricing 3D Stages */
+@keyframes orbitSpinSlow {
+  0% {
+    transform: rotateX(68deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+@keyframes orbitSpinReverse {
+  0% {
+    transform: rotateY(58deg) rotateX(22deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateY(58deg) rotateX(22deg) rotateZ(0deg);
+  }
+}
+
+@keyframes chipFloatZ {
+  0%, 100% {
+    transform: translate3d(0, 0, 48px);
+  }
+  50% {
+    transform: translate3d(0, -6px, 60px);
+  }
+}
+
+.orbit-ring-1 {
+  animation: orbitSpinSlow 14s linear infinite;
+}
+
+.orbit-ring-2 {
+  animation: orbitSpinReverse 18s linear infinite;
+}
+
+.chip-float-3d {
+  animation: chipFloatZ 4.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .section-transition,
   .hero-eq-bar,
   .nav-click-active,
+  .ambient-orb-1,
+  .ambient-orb-2,
+  .ambient-grid-move,
+  .orbit-ring-1,
+  .orbit-ring-2,
+  .chip-float-3d,
   .animate-pulse,
   .animate-spin {
     animation: none !important;

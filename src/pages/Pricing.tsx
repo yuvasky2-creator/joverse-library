@@ -187,7 +187,7 @@ export const Pricing: React.FC<PricingProps> = ({ onNotify }) => {
           </h1>
 
           <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-2xl mx-auto lg:mx-0">
-            Tarif resmi pembuatan map Roblox oleh <strong className="text-white">JOVERSE STUDIO</strong> dengan opsi paket Free Asset maupun Premium Costume. Seluruh pemesanan dan konfirmasi wajib melalui <strong className="text-white">Open Ticket di Discord Resmi</strong>.
+            Tarif resmi seluruh 8 layanan pembuatan, detailing, dan optimasi map Roblox oleh <strong className="text-white">JOVERSE STUDIO</strong>. Seluruh pemesanan dan konfirmasi wajib melalui <strong className="text-white">Open Ticket di Discord Resmi</strong>.
           </p>
 
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
@@ -264,8 +264,8 @@ export const Pricing: React.FC<PricingProps> = ({ onNotify }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {services.map((srv, idx) => (
-            <Reveal3D key={srv.id} delayMs={idx * 80} className="h-full">
-              <Tilt3DCard intensity={7} className="h-full">
+            <Reveal3D key={srv.id} delayMs={idx * 55} className="h-full">
+              <Tilt3DCard intensity={9} className="h-full">
                 <article
                   id={srv.id}
                   className="h-full p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 border border-white/10 hover:border-white/30 transition-colors duration-200 flex flex-col shadow-xl"

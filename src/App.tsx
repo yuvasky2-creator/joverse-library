@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { Suspense, lazy, useState, useEffect, useCallback } from "react";
 import { AuthProvider } from "@/context/AuthContext";
 import { DiscordAuthModal } from "@/components/auth/DiscordAuthModal";
 import { Navbar } from "@/components/layout/Navbar";
@@ -15,6 +15,8 @@ import { Docs } from "@/pages/Docs";
 import { About } from "@/pages/About";
 import { ToastContainer, ToastMessage } from "@/components/ui/Toast";
 import { GlobalStatsService } from "@/services/analytics/GlobalStatsService";
+
+const AmbientBackground = lazy(() => import("@/components/ui/AmbientBackground"));
 
 const ROUTE_TO_HASH: Record<string, string> = {
   home: "",
@@ -125,10 +127,23 @@ export const AppContent: React.FC = () => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  const [bgReady, setBgReady] = useState(false);
+
+  // Lazy-mount animated 3D background right after first paint so LCP is never delayed
+  useEffect(() => {
+    const timer = setTimeout(() => setBgReady(true), 120);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#09090b] text-white selection:bg-white/20 selection:text-white relative">
-      {/* Ambient Radial Lighting */}
+      {/* Static Ambient Radial Base + Lazy-Loaded 3D Living Background */}
       <div className="bgfx" aria-hidden="true" />
+      {bgReady && (
+        <Suspense fallback={null}>
+          <AmbientBackground />
+        </Suspense>
+      )}
 
       {/* Main Navigation (6 Official Tabs) */}
       <Navbar
