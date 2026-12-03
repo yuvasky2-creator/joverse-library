@@ -3,8 +3,6 @@ import { useAuth, UserRole } from "@/context/AuthContext";
 import {
   Shield,
   Crown,
-  Settings,
-  Image as ImageIcon,
   Globe,
   Music,
   LayoutGrid,
@@ -17,23 +15,13 @@ import {
   Pause,
   ExternalLink,
   Lock,
-  AlertTriangle,
   TrendingUp,
   Activity,
   Zap,
   Sliders,
-  Compass,
-  Code,
   QrCode,
-  Copy,
   Tag,
-  CheckCheck,
-  Eye,
-  RotateCcw,
   Images,
-  AlertCircle,
-  FileText,
-  Volume2,
 } from "lucide-react";
 import {
   getSiteConfig,
@@ -42,7 +30,12 @@ import {
   PortfolioMapItem,
 } from "@/config/siteConfig";
 import { UserFeedback } from "@/components/home/FeedbackAndLikeSection";
-import { GlobalStatsService, LiveGlobalStats } from "@/services/analytics/GlobalStatsService";
+import {
+  GlobalStatsService,
+  LiveGlobalStats,
+  EMPTY_GLOBAL_STATS,
+} from "@/services/analytics/GlobalStatsService";
+import qrisImg from "@/assets/qris-joverse.jpg";
 
 interface OwnerPortalProps {
   onNotify?: (msg: string, type?: "success" | "error" | "info") => void;
@@ -68,16 +61,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
   >("overview");
 
   // Real-time Global Stats
-  const [stats, setStats] = useState<LiveGlobalStats>({
-    totalRegisteredUsers: 142,
-    uniqueVisitors: 1289,
-    totalVisits: 3840,
-    activeUsers: 8,
-    totalToolUsage: 1475,
-    toolsBreakdown: { bypass: 680, editor: 420, skybox: 215, obfuscator: 160 },
-    dailyUsage: [],
-    recentEvents: [],
-  });
+  const [stats, setStats] = useState<LiveGlobalStats>(EMPTY_GLOBAL_STATS);
 
   // Tools Active Status State
   const [toolsState, setToolsState] = useState(() => {
@@ -88,8 +72,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
         : {
             bypass: true,
             editor: true,
-            skybox: true,
-            obfuscator: true,
             gallery: true,
             portfolio: true,
           };
@@ -97,8 +79,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
       return {
         bypass: true,
         editor: true,
-        skybox: true,
-        obfuscator: true,
         gallery: true,
         portfolio: true,
       };
@@ -174,11 +154,11 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
   // Fetch live stats & gallery albums
   useEffect(() => {
     const fetchStats = async () => {
-      const data = await GlobalStatsService.getLiveStats();
-      setStats(data);
+      const res = await GlobalStatsService.getLiveStats();
+      setStats(res.stats);
     };
     fetchStats();
-    const interval = setInterval(fetchStats, 5000);
+    const interval = setInterval(fetchStats, 15000);
 
     const fetchGallery = async () => {
       try {
@@ -429,8 +409,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-zinc-900/70 border border-white/5 space-y-1">
-                <span className="text-[10px] text-zinc-500 font-mono uppercase">User Terdaftar</span>
-                <div className="text-2xl font-black text-white font-mono">{stats.totalRegisteredUsers}</div>
+                <span className="text-[10px] text-zinc-500 font-mono uppercase">Total Kunjungan</span>
+                <div className="text-2xl font-black text-white font-mono">{stats.totalVisits}</div>
               </div>
               <div className="p-4 rounded-xl bg-zinc-900/70 border border-white/5 space-y-1">
                 <span className="text-[10px] text-zinc-500 font-mono uppercase">Pengunjung Unik</span>
@@ -444,7 +424,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
                 <span className="text-[10px] text-zinc-500 font-mono uppercase">User Aktif Saat Ini</span>
                 <div className="text-2xl font-black text-emerald-400 font-mono flex items-center gap-2">
                   <span>{stats.activeUsers}</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  {stats.activeUsers > 0 && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />}
                 </div>
               </div>
             </div>
@@ -549,8 +529,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
               {[
                 { key: "bypass", name: "Bypass Transcoder", desc: "Algoritma Semitone & Speed Multiplier (2.3x)", icon: <Zap className="w-4 h-4" /> },
                 { key: "editor", name: "Manual 9-Band EQ", desc: "Realtime WebAudio DSP Equalizer & DJ Filter", icon: <Sliders className="w-4 h-4" /> },
-                { key: "skybox", name: "Skybox 360° Converter", desc: "Panorama equirectangular ke 6 sisi cubemap", icon: <Compass className="w-4 h-4" /> },
-                { key: "obfuscator", name: "Lua Obfuscator", desc: "Enkripsi script Roblox Luau bytecode", icon: <Code className="w-4 h-4" /> },
                 { key: "gallery", name: "Showcase Gallery", desc: "Unggah 1-20 foto dokumentasi map studio", icon: <Images className="w-4 h-4" /> },
                 { key: "portfolio", name: "Map Portofolio", desc: "Live Roblox API status & thumbnail loader", icon: <LayoutGrid className="w-4 h-4" /> },
               ].map((tool) => {
@@ -644,43 +622,25 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
 
         {/* 5. PRICING MANAGEMENT */}
         {activeTab === "pricing" && (
-          <div className="space-y-6 max-w-3xl">
+          <div className="space-y-6 max-w-4xl">
             <div>
               <h3 className="text-base font-bold text-white font-['Sora']">
-                Pengaturan Harga Paket &amp; Layanan
+                Roblox Map Creation — Price List
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Ubah nominal harga dan payment link Paywuz untuk masing-masing paket langganan.
+                Daftar tarif resmi layanan pembuatan Map Hangout, Ekspedisi, dan Obstacle Joverse Studio.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {Object.entries(config.paymentPlans).map(([key, plan]) => (
-                <div key={key} className="p-4 rounded-xl bg-zinc-900 border border-white/10 space-y-3">
-                  <span className="text-xs font-bold text-white font-mono uppercase">{plan.name} PLAN</span>
-                  <div>
-                    <label className="text-[11px] text-zinc-400 block mb-1">Harga Ditampilkan:</label>
-                    <input
-                      type="text"
-                      value={plan.price}
-                      onChange={(e) => {
-                        const next = { ...config.paymentPlans, [key]: { ...plan, price: e.target.value } };
-                        setConfig({ ...config, paymentPlans: next as any });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-white/15 text-xs text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] text-zinc-400 block mb-1">Payment URL (Paywuz):</label>
-                    <input
-                      type="text"
-                      value={plan.paymentUrl}
-                      onChange={(e) => {
-                        const next = { ...config.paymentPlans, [key]: { ...plan, paymentUrl: e.target.value } };
-                        setConfig({ ...config, paymentPlans: next as any });
-                      }}
-                      className="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-white/15 text-xs text-white font-mono"
-                    />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {config.mapServices.map((srv) => (
+                <div key={srv.id} className="p-4 rounded-xl bg-zinc-900 border border-white/10 space-y-2.5">
+                  <span className="text-[10px] font-bold text-zinc-400 font-mono uppercase">{srv.category}</span>
+                  <div className="text-sm font-bold text-white font-['Sora']">{srv.title}</div>
+                  <div className="text-xs font-mono text-white font-bold">{srv.fullRange}</div>
+                  <div className="text-[11px] text-zinc-400 pt-2 border-t border-white/5 space-y-1 font-mono">
+                    <div>Free Asset: {srv.freeAssetTier}</div>
+                    <div>Premium Costume: {srv.premiumAssetTier}</div>
                   </div>
                 </div>
               ))}
@@ -702,28 +662,18 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
 
             <div className="p-4 rounded-xl bg-zinc-900 border border-white/10 space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-24 bg-white p-1 rounded-lg shrink-0">
-                  <img src="/images/qris-joverse.jpg" alt="QRIS" className="w-full h-full object-contain" />
+                <div className="w-20 h-20 bg-white p-1 rounded-lg shrink-0 flex items-center justify-center">
+                  <img src={qrisImg} alt="QRIS Gopay Merchant JOVERSE STUDIO DEVELOPMEN" width={450} height={450} className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-white">JOVERSE STUDIO DEVELOPMEN</h4>
                   <div className="text-xs text-zinc-400 font-mono mt-0.5">NMID: ID1025427438631</div>
-                  <div className="text-[11px] text-zinc-500 font-mono mt-0.5">Terminal: A01 &middot; Cetak 93600914</div>
+                  <div className="text-[11px] text-zinc-400 font-mono mt-0.5">Terminal A01 &middot; Dicetak oleh: 93600914</div>
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs text-zinc-400 block mb-1">File Path Gambar QRIS:</label>
-                <input
-                  type="text"
-                  readOnly
-                  value="/images/qris-joverse.jpg"
-                  className="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-white/10 text-xs text-zinc-400 font-mono cursor-not-allowed"
-                />
-              </div>
-
               <div className="text-xs text-zinc-400 leading-relaxed bg-black/40 p-3 rounded-xl border border-white/5">
-                QRIS ini aktif menerima pembayaran dari GoPay, BCA Mobile, Livin' Mandiri, BRImo, BNI, DANA, OVO, ShopeePay, dan seluruh perbankan QRIS di Indonesia.
+                QRIS ini aktif menerima pembayaran dari GoPay, BCA Mobile, Livin&apos; Mandiri, BNI Mobile, BRImo, DANA, OVO, ShopeePay, dan seluruh perbankan QRIS di Indonesia.
               </div>
             </div>
           </div>

@@ -8,36 +8,33 @@ export interface ActivityLog {
   time: string;
   user: string;
   action: string;
-  format: "OGG" | "MP3" | "WAV" | "LUA";
+  format: "OGG" | "MP3" | "WAV";
   speed: string;
 }
 
 export interface GlobalUsageData {
   totalConversions: number;
-  totalUsersRegistered: number;
   conversionsToday: number;
   dailyStats: DailyStat[];
   recentActivities: ActivityLog[];
 }
 
-const STORAGE_KEY = "joverse_realtime_usage_v2";
+const STORAGE_KEY = "joverse_realtime_usage_v3";
 
 const getTodayDayName = () => {
   const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
   return days[new Date().getDay()];
 };
 
-const getInitialDays = (): DailyStat[] => {
-  return [
-    { day: "Sen", conversions: 0 },
-    { day: "Sel", conversions: 0 },
-    { day: "Rab", conversions: 0 },
-    { day: "Kam", conversions: 0 },
-    { day: "Jum", conversions: 0 },
-    { day: "Sab", conversions: 0 },
-    { day: "Min", conversions: 0 },
-  ];
-};
+const getInitialDays = (): DailyStat[] => [
+  { day: "Sen", conversions: 0 },
+  { day: "Sel", conversions: 0 },
+  { day: "Rab", conversions: 0 },
+  { day: "Kam", conversions: 0 },
+  { day: "Jum", conversions: 0 },
+  { day: "Sab", conversions: 0 },
+  { day: "Min", conversions: 0 },
+];
 
 export const UsageTracker = {
   getData(): GlobalUsageData {
@@ -58,30 +55,33 @@ export const UsageTracker = {
       // fallback
     }
 
-    // Default mulai dari 0 riil (Real-time)
     return {
       totalConversions: 0,
-      totalUsersRegistered: 1,
       conversionsToday: 0,
       dailyStats: getInitialDays(),
       recentActivities: [],
     };
   },
 
-  recordConversion(fileName: string, format: "OGG" | "MP3" | "WAV" | "LUA", speed = "1.0x"): GlobalUsageData {
+  recordConversion(
+    fileName: string,
+    format: "OGG" | "MP3" | "WAV",
+    speed = "1.0x"
+  ): GlobalUsageData {
     const current = this.getData();
     const todayName = getTodayDayName();
 
-    const updatedDaily = current.dailyStats.map((d) => {
-      if (d.day === todayName) {
-        return { ...d, conversions: d.conversions + 1 };
-      }
-      return d;
-    });
+    const updatedDaily = current.dailyStats.map((d) =>
+      d.day === todayName ? { ...d, conversions: d.conversions + 1 } : d
+    );
 
     const newActivity: ActivityLog = {
       id: Date.now().toString(),
-      time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+      time: new Date().toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      }),
       user: "Creator",
       action: fileName || "Audio Track",
       format,

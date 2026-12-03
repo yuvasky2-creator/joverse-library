@@ -36,7 +36,7 @@ export const About: React.FC = () => {
           Digital Audio Workstation (DAW) konvensional sering kali berat, lambat dibuka, dan membutuhkan lisensi berbayar yang mahal hanya untuk tugas-tugas rutin sederhana seperti memotong durasi sound effect, menggeser nada untuk efek gameplay, menormalisasi vokal, atau mengonversi format untuk engine game.
         </p>
         <p className="text-xs sm:text-sm text-[var(--mid)] leading-relaxed">
-          JOVERSE AUDIO memecahkan tantangan ini dengan menghadirkan pemrosesan sinyal digital (DSP) sekelas studio langsung ke dalam peramban web modern Anda. Tanpa instalasi perangkat lunak dan tanpa upload ke server luar, kreator dapat mengimpor file audio, menyesuaikan parameter akustik secara visual, dan mengunduh file hasil olahan dalam hitungan detik.
+          JOVERSE AUDIO memecahkan tantangan ini dengan menghadirkan pemrosesan sinyal digital (DSP) sekelas studio langsung ke dalam peramban web modern Anda. Tanpa instalasi perangkat lunak dan tanpa upload ke server eksternal, kreator dapat mengimpor file audio, menyesuaikan parameter akustik secara visual, dan mengunduh file hasil olahan dalam hitungan detik.
         </p>
       </div>
 

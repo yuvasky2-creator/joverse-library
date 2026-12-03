@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { UsageTracker } from "@/services/analytics/UsageTracker";
+import { GlobalStatsService } from "@/services/analytics/GlobalStatsService";
 import { AudioDecoder } from "@/services/audio/AudioDecoder";
 import { AudioExporter } from "@/services/audio/AudioExporter";
 import { AudioProcessor } from "@/services/audio/AudioProcessor";
@@ -85,7 +86,7 @@ const DEMO_AUDIOS: DemoAudioItem[] = [
     tag: "Special Holiday",
     badge: "EDM Mix",
     url: "/samples/merry-christmas.mp3",
-    description: "Melodi pesta bertempo energik dengan spektrum frekuensi luas.",
+    description: "Melodi pesta bertempo energik dengan spektrum frekuensi lebar.",
   },
 ];
 
@@ -600,6 +601,11 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
 
       const finalName = exportResult.fileName;
       UsageTracker.recordConversion(finalName, targetFormat, `${speedMultiplier}x`);
+      GlobalStatsService.trackToolUsage(
+        "bypass",
+        `Bypass Transcoded (${finalName}, ${speedMultiplier}x ${targetFormat})`,
+        user?.username
+      );
 
       const newRecord: TranscodeItem = {
         id: Date.now().toString(),
@@ -624,7 +630,7 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
     }
   };
 
-  const copyLuaSnippet = (item: TranscodeItem) => {
+  const copyRobloxScriptSnippet = (item: TranscodeItem) => {
     const snippet = `-- [ JOVERSE SOUND CONFIG - ROBLOX STUDIO ]
 -- File: ${item.name} | Format: ${item.format}
 local sound = Instance.new("Sound")
@@ -637,7 +643,7 @@ sound:Play()`;
     navigator.clipboard.writeText(snippet);
     setCopiedSnippetId(item.id);
     setTimeout(() => setCopiedSnippetId(null), 2500);
-    onNotify("Script Luau Roblox berhasil disalin ke clipboard!", "success");
+    onNotify("Script Roblox Studio berhasil disalin ke clipboard!", "success");
   };
 
   return (
@@ -667,7 +673,7 @@ sound:Play()`;
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs font-semibold text-zinc-300 font-mono mb-3">
             <Zap className="w-3.5 h-3.5 text-white" />
-            <span>ROBLOX AUDIO BYPASS SUITE &middot; DJ FX &amp; SAFE LUAU DSP</span>
+            <span>ROBLOX AUDIO BYPASS SUITE &middot; DJ FX &amp; SOUND DSP</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-['Sora']">
             Roblox Audio Bypass &amp; DJ Master Suite
@@ -1277,13 +1283,13 @@ sound:Play()`;
             </div>
           )}
 
-          {/* LUAU SCRIPT GENERATOR FOR ROBLOX STUDIO */}
+          {/* ROBLOX STUDIO SCRIPT GENERATOR */}
           <div className="p-6 rounded-2xl bg-zinc-950/80 border border-white/10 space-y-4 shadow-xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <div className="flex items-center gap-2">
                 <Code2 className="w-4 h-4 text-zinc-300" />
                 <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                  Script Luau Roblox Studio
+                  Konfigurasi Sound Roblox Studio
                 </h3>
               </div>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -1320,7 +1326,7 @@ sound:Play()`;
                   onClick={() => {
                     const code = `-- Pasang di ServerScriptService / Sound\nlocal sound = Instance.new("Sound")\nsound.SoundId = "rbxassetid://YOUR_AUDIO_ID"\nsound.PlaybackSpeed = ${robloxSpeed}\nsound.Volume = 1\nsound.Parent = workspace\nsound:Play()`;
                     navigator.clipboard.writeText(code);
-                    onNotify("Script Luau lengkap berhasil disalin ke clipboard!", "success");
+                    onNotify("Script Roblox Studio lengkap berhasil disalin ke clipboard!", "success");
                   }}
                   className="px-3 py-1.5 rounded-lg bg-white text-zinc-950 font-bold text-[11px] hover:bg-zinc-200 transition-all cursor-pointer shadow active:scale-95"
                 >

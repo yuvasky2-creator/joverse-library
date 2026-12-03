@@ -39,7 +39,7 @@ const INITIAL_FEEDBACKS: UserFeedback[] = [
     userId: "usr_rian_rblx",
     username: "Rian_Creative",
     rating: 4,
-    comment: "UI monokrom barunya sangat bersih dan tidak bikin sakit mata. Obfuscator kodenya juga aman di Luau.",
+    comment: "UI monokrom barunya sangat bersih dan tidak bikin sakit mata. Manual 9-Band EQ dan galeri showcase-nya juga responsif.",
     date: "12 Nov 2026",
     isModerated: true,
   },

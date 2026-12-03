@@ -125,7 +125,7 @@ export const Docs: React.FC = () => {
 
               <div className="space-y-3 pt-2">
                 <h3 className="text-xs font-bold text-[var(--low)] uppercase tracking-wider">
-                  Format Keluaran (Ekspor Audio)
+                  Format Output (Ekspor Audio)
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-4 rounded-xl bg-[rgba(255,255,255,0.02)] border border-[var(--line)] space-y-1">

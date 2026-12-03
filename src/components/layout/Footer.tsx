@@ -1,5 +1,5 @@
 import React from "react";
-import { Shield, ExternalLink, Heart } from "lucide-react";
+import { Shield, ExternalLink, Heart, PhoneCall } from "lucide-react";
 import { getSiteConfig } from "@/config/siteConfig";
 
 interface FooterProps {
@@ -20,6 +20,8 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
                 <img
                   src={config.branding.logoUrl || "/joverse-library-logo.png"}
                   alt="Logo JOVERSE LIBRARY"
+                  width={40}
+                  height={40}
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -33,19 +35,19 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
               </div>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Platform multifungsi profesional untuk Roblox Developer: Audio Bypass Transcoder, Manual 9-Band EQ Editor, dan Roblox Map Showcase oleh Joverse Studio.
+              Platform profesional untuk Roblox Developer: Audio Bypass Transcoder, Manual 9-Band EQ Editor, Build Gallery, dan Jasa Pembuatan Map Roblox oleh Joverse Studio.
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-[11px] text-zinc-400 font-mono">
               <Shield className="w-3.5 h-3.5 text-zinc-300" />
-              <span>100% Client-Side Processing &middot; Aman &amp; Terverifikasi</span>
+              <span>100% Client-Side Audio Processing &middot; Aman &amp; Terverifikasi</span>
             </div>
           </div>
 
-          {/* Quick Links (Navigasi 6 Tools) */}
-          <div className="flex flex-wrap gap-12 sm:gap-16">
+          {/* Quick Links (6 Tab Resmi) */}
+          <div className="flex flex-wrap gap-10 sm:gap-16">
             <div className="space-y-3">
               <span className="font-mono font-bold text-[11px] tracking-wider text-zinc-400 uppercase">
-                Navigasi Tools
+                Navigasi Utama
               </span>
               <ul className="space-y-2 text-xs text-zinc-400">
                 <li>
@@ -69,10 +71,28 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
                 <li>
                   <button
                     type="button"
+                    onClick={() => onRouteChange("gallery")}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Build Showcase Gallery
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onRouteChange("stats")}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Stats Real-Time
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={() => onRouteChange("pricing")}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    Pricelist &amp; Layanan Map
+                    Pricing Pembuatan Map
                   </button>
                 </li>
                 <li>
@@ -81,16 +101,7 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
                     onClick={() => onRouteChange("portfolio")}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    Portofolio Roblox Map
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onRouteChange("analytics")}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Statistik &amp; Analytics
+                    Portofolio Map
                   </button>
                 </li>
               </ul>
@@ -98,18 +109,9 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
 
             <div className="space-y-3">
               <span className="font-mono font-bold text-[11px] tracking-wider text-zinc-400 uppercase">
-                Studio &amp; Komunitas
+                Studio &amp; Informasi
               </span>
               <ul className="space-y-2 text-xs text-zinc-400">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onRouteChange("portfolio")}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Hasil Karya &amp; Showcase
-                  </button>
-                </li>
                 <li>
                   <button
                     type="button"
@@ -128,12 +130,21 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
                     Dokumentasi &amp; Panduan
                   </button>
                 </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onRouteChange("admin")}
+                    className="hover:text-white transition-colors text-zinc-500 cursor-pointer"
+                  >
+                    Portal Staf
+                  </button>
+                </li>
               </ul>
             </div>
 
             <div className="space-y-3">
               <span className="font-mono font-bold text-[11px] tracking-wider text-zinc-400 uppercase">
-                Komunitas &amp; Bantuan
+                Komunitas &amp; Order
               </span>
               <ul className="space-y-2 text-xs text-zinc-400">
                 <li>
@@ -149,23 +160,14 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
                 </li>
                 <li>
                   <a
-                    href="https://paywuz.id"
+                    href={`https://wa.me/${config.branding.whatsappNumber}?text=${encodeURIComponent("Halo Joverse Studio! Saya ingin bertanya mengenai layanan pembuatan map Roblox.")}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
                   >
-                    <span>Gateway Paywuz ID</span>
-                    <ExternalLink className="w-3 h-3 text-zinc-500" />
+                    <PhoneCall className="w-3 h-3 text-emerald-400" />
+                    <span>WhatsApp Studio</span>
                   </a>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onRouteChange("admin")}
-                    className="hover:text-white transition-colors text-zinc-500 cursor-pointer"
-                  >
-                    Portal Staf
-                  </button>
                 </li>
               </ul>
             </div>
@@ -178,7 +180,7 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
             &copy; 2026 JOVERSE LIBRARY &middot; Joverse Studio Development. Hak cipta dilindungi.
           </div>
           <div className="flex items-center gap-1 text-zinc-400">
-            <span>Dibuat dengan dedikasi untuk kreator Roblox</span>
+            <span>Dibuat untuk kreator Roblox</span>
             <Heart className="w-3.5 h-3.5 text-zinc-300 fill-zinc-300" />
           </div>
         </div>
