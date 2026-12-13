@@ -40,7 +40,8 @@ interface TranscodeItem {
   pitchCents: number;
   robloxPlaybackSpeed: string;
   amplifyDb: number;
-  format: "OGG" | "WAV" | "MP3";
+  format: "MP3" | "WAV";
+  fileSizeBytes: number;
   date: string;
   blobUrl: string;
 }
@@ -90,7 +91,7 @@ const DEMO_AUDIOS: DemoAudioItem[] = [
 ];
 
 export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
-  const { user, quota, consumeQuota, openAuthModal } = useAuth();
+  useAuth();
 
   // Ingest mode: File upload & 3 selectable demo audio tracks
   const [audioFileName, setAudioFileName] = useState("");
@@ -196,12 +197,11 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
   // A/B Testing Mode: 'bypassed' (preview DSP speed/pitch) vs 'original' (pure raw)
   const [abTestMode, setAbTestMode] = useState<"bypassed" | "original">("bypassed");
 
-  // Preset selector
-  const [activePreset, setActivePreset] = useState<"light" | "medium" | "aggressive" | "custom">("aggressive");
-
-  // Export Settings
-  const [targetFormat, setTargetFormat] = useState<"OGG" | "WAV" | "MP3">("OGG");
-  const [mp3Bitrate, setMp3Bitrate] = useState<128 | 192 | 320>(192);
+  // Export Settings (Default MP3 terkompresi agar ukuran file jauh lebih hemat & optimal untuk Roblox)
+  const [targetFormat, setTargetFormat] = useState<"MP3" | "WAV">("MP3");
+  const [mp3Bitrate, setMp3Bitrate] = useState<96 | 128 | 192 | 320>(128);
+  const [exportChannelMode, setExportChannelMode] = useState<"stereo" | "mono">("stereo");
+  const [exportSampleRate, setExportSampleRate] = useState<22050 | 44100>(44100);
   const [stripMetadata, setStripMetadata] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [processProgress, setProcessProgress] = useState(0);
@@ -209,6 +209,8 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
   // Exported Result Audio
   const exportedAudioRef = useRef<HTMLAudioElement | null>(null);
   const [lastExportedUrl, setLastExportedUrl] = useState<string | null>(null);
+  const [lastExportedFileName, setLastExportedFileName] = useState<string>("");
+  const [lastExportedSize, setLastExportedSize] = useState<number>(0);
   const [isExportedPlaying, setIsExportedPlaying] = useState(false);
   const [exportedCurrentTime, setExportedCurrentTime] = useState(0);
   const [exportedDuration, setExportedDuration] = useState(0);
@@ -218,20 +220,17 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
   const [records, setRecords] = useState<TranscodeItem[]>([]);
 
   const robloxSpeed = (1 / speedMultiplier).toFixed(4);
-  const isOwnerOrAdmin = user?.role === "owner" || user?.role === "admin";
-  const quotaRemaining = isOwnerOrAdmin
-    ? "UNLIMITED"
-    : `${Math.max(0, quota.bypassLimit - quota.bypassUsed)} / ${quota.bypassLimit}`;
 
-  // Estimasi ukuran file hasil ekspor
-  const estimatedSizeBytes = targetFormat === "WAV"
-    ? duration * 44100 * 2 * 2
-    : targetFormat === "MP3"
-    ? (duration * (mp3Bitrate * 1000)) / 8
-    : (duration * (160 * 1000)) / 8;
+  // Estimasi durasi & ukuran file hasil ekspor yang akurat (memperhitungkan speed & kompresi)
+  const outputEstDuration = duration > 0 ? duration / Math.max(0.5, speedMultiplier) : 0;
+  const estChannels = exportChannelMode === "mono" ? 1 : 2;
+  const estimatedSizeBytes =
+    targetFormat === "WAV"
+      ? outputEstDuration * exportSampleRate * estChannels * 2
+      : (outputEstDuration * (mp3Bitrate * 1000)) / 8;
 
   // Roblox Studio Limit Checks
-  const robloxLimits = AudioProcessor.checkRobloxLimits(duration, estimatedSizeBytes);
+  const robloxLimits = AudioProcessor.checkRobloxLimits(outputEstDuration, estimatedSizeBytes);
 
   // Sinkronisasi Real-Time DSP Parameters (Speed, Gain, Bass, Noise, DJ Filter & FX) saat slider digeser
   useEffect(() => {
@@ -390,83 +389,19 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
     }
   };
 
-  // 1-Click Preset Handlers
-  const applyPreset = (type: "light" | "medium" | "aggressive") => {
-    setActivePreset(type);
-    if (type === "light") {
-      setSpeedMultiplier(1.04);
-      setPitchCents(15);
-      setAmplifyGain(-3);
-      setPhaseInvert(false);
-      setStereoWidth(1.1);
-      setMicroNoise(1);
-      setSubBassLayer(1);
-      setMicroReverb(2);
-      onNotify("Preset 'Light Bypass (Aman & Jernih)' aktif: micro-shift tipis untuk vokal/lagu santai.", "info");
-    } else if (type === "medium") {
-      setSpeedMultiplier(1.12);
-      setPitchCents(30);
-      setAmplifyGain(-6);
-      setPhaseInvert(true);
-      setStereoWidth(1.25);
-      setMicroNoise(3);
-      setSubBassLayer(3);
-      setMicroReverb(4);
-      onNotify("Preset 'Medium Bypass' aktif: modifikasi spektral seimbang untuk BGM umum.", "info");
-    } else {
-      setSpeedMultiplier(2.3);
-      setPitchCents(45);
-      setAmplifyGain(-10);
-      setPhaseInvert(true);
-      setStereoWidth(1.35);
-      setMicroNoise(6);
-      setSubBassLayer(4);
-      setMicroReverb(6);
-      onNotify("Preset 'Aggressive Bypass' aktif: speed scaling 2.3x + dual hash scrambler.", "info");
-    }
-  };
-
-  // DJ Special FX Presets
-  const applyDjPreset = (presetName: "club" | "pioneer" | "lofi" | "extreme") => {
-    setActivePreset("custom");
-    if (presetName === "club") {
-      setSpeedMultiplier(2.3);
-      setDjBassBoost(12);
-      setDjTrebleBoost(6);
-      setDjFilter(0);
-      setStereoWidth(1.6);
-      setSubBassLayer(4);
-      setPhaseInvert(true);
-      onNotify("Preset DJ 'Club Jedag-Jedug Drop' aktif! 808 Sub-bass punch + Shimmer + 2.3x Bypass.", "success");
-    } else if (presetName === "pioneer") {
-      setSpeedMultiplier(2.3);
-      setDjFilter(70);
-      setDjBassBoost(0);
-      setDjTrebleBoost(8);
-      setStereoWidth(1.8);
-      setPhaseInvert(true);
-      onNotify("Preset DJ 'Pioneer Filter Build-Up' aktif! HPF +70% memotong bass untuk build-up.", "info");
-    } else if (presetName === "lofi") {
-      setSpeedMultiplier(2.3);
-      setDjFilter(-55);
-      setDjBassBoost(6);
-      setDjTrebleBoost(0);
-      setStereoWidth(1.1);
-      setMicroNoise(5);
-      onNotify("Preset DJ 'Underground Lo-Fi Drop' aktif! LPF -55% suara hangat teredam.", "info");
-    } else if (presetName === "extreme") {
-      setSpeedMultiplier(2.3);
-      setPitchCents(45);
-      setAmplifyGain(-10);
-      setPhaseInvert(true);
-      setStereoWidth(1.4);
-      setMicroNoise(6);
-      setSubBassLayer(4);
-      setDjFilter(0);
-      setDjBassBoost(5);
-      setDjTrebleBoost(4);
-      onNotify("Preset 'Extreme Roblox Bypass' aktif: 2.3x Speed + Dual Hash Scrambler.", "success");
-    }
+  const handleResetManualControls = () => {
+    setSpeedMultiplier(2.3);
+    setPitchCents(0);
+    setAmplifyGain(-10);
+    setPhaseInvert(true);
+    setStereoWidth(1.25);
+    setMicroNoise(3);
+    setSubBassLayer(3);
+    setMicroReverb(4);
+    setDjFilter(0);
+    setDjBassBoost(0);
+    setDjTrebleBoost(0);
+    onNotify("Semua kontrol manual dikembalikan ke setelan awal.", "info");
   };
 
   // 1-Click Load from 3 Selectable Demo Audio Tracks (Auto-play & toggle)
@@ -516,24 +451,12 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
     }
   };
 
-  // Execute Real Bypass Processing & Generate Playable Result
+  // Execute Real Bypass Processing & Generate Playable Result (Gratis & Unlimited untuk semua pengguna)
   const handleExecuteBypass = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!user) {
-      openAuthModal("register");
-      onNotify("Daftar akun / Login terlebih dahulu untuk memproses audio!", "error");
-      return;
-    }
-
     if (!hasLoadedAudio || !sourceAudioUrl) {
       onNotify("Pilih file audio atau gunakan 'Coba Audio Demo' terlebih dahulu!", "error");
-      return;
-    }
-
-    const check = consumeQuota("bypass");
-    if (!check.allowed) {
-      onNotify(check.message || "Batas harian kuota tercapai!", "error");
       return;
     }
 
@@ -567,7 +490,7 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
           trim: { enabled: false, startTime: 0, endTime: audioBuffer.duration },
           fade: { fadeIn: false, fadeInDuration: 0, fadeOut: false, fadeOutDuration: 0 },
           normalize: { enabled: false, targetDb: 0 },
-          channelMode: "original",
+          channelMode: exportChannelMode,
           phaseInvert,
           stereoWidth,
           microNoise,
@@ -578,10 +501,10 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
           djTrebleBoost,
         },
         {
-          format: targetFormat.toLowerCase() as "ogg" | "mp3" | "wav",
+          format: targetFormat.toLowerCase() as "mp3" | "wav",
           bitrate: mp3Bitrate,
-          sampleRate: 44100,
-          channelMode: "stereo",
+          sampleRate: exportSampleRate,
+          channelMode: exportChannelMode,
           wavBitDepth: 16,
           stripMetadata,
         },
@@ -589,6 +512,8 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
       );
 
       setLastExportedUrl(exportResult.url);
+      setLastExportedFileName(exportResult.fileName);
+      setLastExportedSize(exportResult.fileSize);
       setExportedDuration(exportResult.duration);
       setExportedCurrentTime(0);
       setIsExportedPlaying(false);
@@ -610,17 +535,21 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
         robloxPlaybackSpeed: robloxSpeed,
         amplifyDb: amplifyGain,
         format: targetFormat,
+        fileSizeBytes: exportResult.fileSize,
         date: "Baru saja",
         blobUrl: exportResult.url,
       };
 
       setRecords((prev) => [newRecord, ...prev]);
       setIsProcessing(false);
-      onNotify(`✅ Audio "${finalName}" berhasil di-bypass dan di-render!`, "success");
+      onNotify(
+        `✅ "${finalName}" (${(exportResult.fileSize / (1024 * 1024)).toFixed(2)} MB) siap diunduh!`,
+        "success"
+      );
     } catch (err: any) {
       console.error("Transcode error:", err);
       setIsProcessing(false);
-      onNotify("Gagal memproses audio. Menggunakan fallback stream...", "error");
+      onNotify("Gagal memproses audio. Pastikan format audio valid.", "error");
     }
   };
 
@@ -677,12 +606,12 @@ sound:Play()`;
           </p>
         </div>
 
-        {/* Quota & Info Box */}
+        {/* Unlimited Free Access Badge */}
         <div className="flex items-center gap-3 bg-zinc-900/90 border border-white/10 px-4 py-2.5 rounded-2xl shrink-0">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
           <div className="text-xs font-mono">
-            <span className="text-zinc-400">Sisa Kuota: </span>
-            <span className="text-white font-bold">{quotaRemaining}</span>
+            <span className="text-zinc-400">Akses Tools: </span>
+            <span className="text-emerald-400 font-bold">GRATIS &amp; UNLIMITED</span>
           </div>
         </div>
       </div>
@@ -878,73 +807,26 @@ sound:Play()`;
             </div>
           )}
 
-          {/* STEP 3: PRESET 1-KLIK & DJ SPECIAL FX */}
-          <div className="p-6 rounded-2xl bg-zinc-950/80 border border-white/10 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between pb-2 border-b border-white/5">
-              <h2 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-                <Flame className="w-4 h-4 text-amber-400" />
-                <span>Preset DJ &amp; Moderasi Roblox</span>
-              </h2>
-              <span className="text-[10px] font-mono text-zinc-500">1-Klik Eksekusi</span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <button
-                type="button"
-                onClick={() => applyDjPreset("club")}
-                className="p-3 rounded-xl border border-white/10 bg-zinc-900/60 hover:bg-zinc-900 hover:border-white/30 text-left transition-all cursor-pointer group"
-              >
-                <div className="flex items-center gap-1.5 font-bold text-xs text-white">
-                  <span>🎧 Club Drop</span>
-                </div>
-                <div className="text-[10px] text-zinc-400 mt-1">Sub-Bass 808 + Shimmer + 2.3x</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => applyDjPreset("pioneer")}
-                className="p-3 rounded-xl border border-white/10 bg-zinc-900/60 hover:bg-zinc-900 hover:border-white/30 text-left transition-all cursor-pointer group"
-              >
-                <div className="flex items-center gap-1.5 font-bold text-xs text-white">
-                  <span>🎛️ Filter Build</span>
-                </div>
-                <div className="text-[10px] text-zinc-400 mt-1">HPF +70% Sweep + Wide</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => applyDjPreset("lofi")}
-                className="p-3 rounded-xl border border-white/10 bg-zinc-900/60 hover:bg-zinc-900 hover:border-white/30 text-left transition-all cursor-pointer group"
-              >
-                <div className="flex items-center gap-1.5 font-bold text-xs text-white">
-                  <span>📻 Lo-Fi Muffled</span>
-                </div>
-                <div className="text-[10px] text-zinc-400 mt-1">LPF -55% Underground Sound</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => applyDjPreset("extreme")}
-                className="p-3 rounded-xl border border-white/10 bg-zinc-900/60 hover:bg-zinc-900 hover:border-white/30 text-left transition-all cursor-pointer group"
-              >
-                <div className="flex items-center gap-1.5 font-bold text-xs text-white">
-                  <span>🚀 2.3x Bypass</span>
-                </div>
-                <div className="text-[10px] text-zinc-400 mt-1">Dual Hash Scrambler Roblox</div>
-              </button>
-            </div>
-          </div>
-
-          {/* STEP 4: DJ SUITE & REAL-TIME CONTROLS */}
+          {/* STEP 3: PENGATURAN MANUAL DSP & DJ SUITE (TANPA PRESET - FULL KONTROL MANUAL) */}
           <div className="p-6 rounded-2xl bg-zinc-950/80 border border-white/10 space-y-5 shadow-xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/5">
-              <h2 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-zinc-300" />
-                <span>DJ FX Suite &amp; Live Filter Sweep</span>
-              </h2>
-              <span className="text-[10px] font-mono text-zinc-400">
-                Respon Langsung Saat Audio Berputar
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/5">
+              <div>
+                <h2 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-zinc-300" />
+                  <span>Pengaturan Manual Bypass &amp; DJ FX</span>
+                </h2>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Semua parameter diatur manual secara langsung dan terdengar real-time saat preview diputar.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleResetManualControls}
+                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset Awal</span>
+              </button>
             </div>
 
             {/* DJ Filter Sweep (-100% LPF to +100% HPF) */}
@@ -1037,7 +919,6 @@ sound:Play()`;
                 value={speedMultiplier}
                 onChange={(e) => {
                   setSpeedMultiplier(parseFloat(e.target.value));
-                  setActivePreset("custom");
                 }}
                 className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
               />
@@ -1066,7 +947,6 @@ sound:Play()`;
                 value={pitchCents}
                 onChange={(e) => {
                   setPitchCents(parseInt(e.target.value));
-                  setActivePreset("custom");
                 }}
                 className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
               />
@@ -1091,7 +971,6 @@ sound:Play()`;
                 value={amplifyGain}
                 onChange={(e) => {
                   setAmplifyGain(parseInt(e.target.value));
-                  setActivePreset("custom");
                 }}
                 className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
               />
@@ -1103,7 +982,7 @@ sound:Play()`;
               </div>
             </div>
 
-            {/* Advanced Grid: Phase Invert, Noise, Sub-Bass, Stereo Width */}
+            {/* Advanced Grid: Phase Invert, Stereo Width, Micro-Noise, Sub-Bass Layer, Micro-Reverb */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-white/5">
               {/* Phase Invert Toggle */}
               <div className="p-3.5 rounded-xl bg-zinc-900 border border-white/5 space-y-2">
@@ -1117,15 +996,15 @@ sound:Play()`;
                   />
                 </div>
                 <p className="text-[10px] text-zinc-400 leading-tight">
-                  Membalik fase kanal stereo 180&deg; untuk menghancurkan korelasi akustik bot moderasi.
+                  Membalik fase kanal kanan 180&deg; untuk mengacaukan sidik jari audio tanpa mengubah suara asli.
                 </p>
               </div>
 
               {/* Stereo Width */}
               <div className="p-3.5 rounded-xl bg-zinc-900 border border-white/5 space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-white">
-                  <span>Stereo Club Widener</span>
-                  <span className="text-zinc-400 font-mono">{(stereoWidth * 100).toFixed(0)}%</span>
+                  <span>Lebar Stereo (Club Widener)</span>
+                  <span className="text-zinc-300 font-mono">{(stereoWidth * 100).toFixed(0)}%</span>
                 </div>
                 <input
                   type="range"
@@ -1134,8 +1013,64 @@ sound:Play()`;
                   step="0.05"
                   value={stereoWidth}
                   onChange={(e) => setStereoWidth(parseFloat(e.target.value))}
-                  className="w-full h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                  className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
                 />
+                <p className="text-[10px] text-zinc-400 leading-tight">
+                  100% = normal, &gt;120% = suara ruangan lebih luas.
+                </p>
+              </div>
+
+              {/* Micro-Noise Layer */}
+              <div className="p-3.5 rounded-xl bg-zinc-900 border border-white/5 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-white">
+                  <span>Micro-Noise Scrambler</span>
+                  <span className="text-zinc-300 font-mono">{microNoise}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="10"
+                  step="1"
+                  value={microNoise}
+                  onChange={(e) => setMicroNoise(parseInt(e.target.value))}
+                  className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                />
+                <p className="text-[10px] text-zinc-400 leading-tight">
+                  Menyisipkan tekstur noise ultra-halus (-40dB) agar hash audio berbeda total.
+                </p>
+              </div>
+
+              {/* Sub-Bass Harmonic Layer */}
+              <div className="p-3.5 rounded-xl bg-zinc-900 border border-white/5 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold text-white">
+                  <span>Sub-Bass Layer &amp; Micro-Reverb</span>
+                  <span className="text-zinc-300 font-mono">{subBassLayer}% / {microReverb}%</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="range"
+                    min="0"
+                    max="10"
+                    step="1"
+                    title="Sub-Bass Layer"
+                    value={subBassLayer}
+                    onChange={(e) => setSubBassLayer(parseInt(e.target.value))}
+                    className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                  />
+                  <input
+                    type="range"
+                    min="0"
+                    max="20"
+                    step="1"
+                    title="Micro-Reverb"
+                    value={microReverb}
+                    onChange={(e) => setMicroReverb(parseInt(e.target.value))}
+                    className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                  />
+                </div>
+                <p className="text-[10px] text-zinc-400 leading-tight">
+                  Kiri: tebal bass (0-10%). Kanan: gema halus (0-20%).
+                </p>
               </div>
             </div>
           </div>
@@ -1143,22 +1078,27 @@ sound:Play()`;
 
         {/* RIGHT COLUMN: EXPORT CONSOLE & RESULTS (5 COLS) */}
         <div className="lg:col-span-5 space-y-6">
-          {/* EXPORT CONFIGURATION & ACTION */}
+          {/* EXPORT CONFIGURATION & SIZE OPTIMIZER */}
           <div className="p-6 rounded-2xl bg-zinc-950/80 border border-white/10 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <h2 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
                 <Download className="w-4 h-4 text-zinc-300" />
-                <span>Pengaturan Ekspor Roblox Studio</span>
+                <span>Pengaturan Ekspor &amp; Optimasi Ukuran</span>
               </h2>
+              {duration > 0 && (
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-300">
+                  Est. ~{(estimatedSizeBytes / (1024 * 1024)).toFixed(2)} MB
+                </span>
+              )}
             </div>
 
-            {/* Format Selection (OGG Vorbis, MP3, WAV) */}
+            {/* Format Selection (MP3 Compressed Optimized vs WAV PCM) */}
             <div className="space-y-2">
               <label className="text-xs font-semibold text-zinc-300 block">
-                Format Kontainer Resmi Roblox:
+                Format Output (Support Upload Roblox Studio):
               </label>
-              <div className="grid grid-cols-3 gap-2 p-1 rounded-xl bg-zinc-900 border border-white/5">
-                {(["OGG", "MP3", "WAV"] as const).map((fmt) => (
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-zinc-900 border border-white/5">
+                {(["MP3", "WAV"] as const).map((fmt) => (
                   <button
                     key={fmt}
                     type="button"
@@ -1169,37 +1109,91 @@ sound:Play()`;
                         : "text-zinc-400 hover:text-white"
                     }`}
                   >
-                    {fmt} {fmt === "OGG" ? "(Rekomendasi)" : ""}
+                    {fmt === "MP3" ? "MP3 (Hemat Size)" : "WAV (Lossless)"}
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-zinc-500 leading-tight">
-                Roblox Studio sangat merekomendasikan format <strong>OGG (Vorbis)</strong> untuk audio streaming mulus dan ukuran file hemat.
+              <p className="text-[10px] text-zinc-400 leading-tight">
+                {targetFormat === "MP3"
+                  ? "MP3 terkompresi nyata sehingga ukuran file jauh lebih kecil (~75% lebih ringan) dan cepat di-upload ke Roblox."
+                  : "WAV menyimpan audio mentah tanpa kompresi (ukuran file lebih besar). Pilih Mono atau 22050 Hz di bawah untuk menghemat ukuran."}
               </p>
             </div>
 
-            {/* MP3 Bitrate (jika format MP3) */}
+            {/* MP3 Bitrate Selector */}
             {targetFormat === "MP3" && (
               <div className="space-y-1.5 pt-1">
-                <label className="text-xs font-semibold text-zinc-300 block">Bitrate MP3:</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {([128, 192, 320] as const).map((br) => (
+                <label className="text-xs font-semibold text-zinc-300 block">
+                  Kualitas &amp; Ukuran Bitrate MP3:
+                </label>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {([96, 128, 192, 320] as const).map((br) => (
                     <button
                       key={br}
                       type="button"
                       onClick={() => setMp3Bitrate(br)}
-                      className={`py-1.5 rounded-lg text-xs font-mono font-bold border transition-all ${
+                      className={`py-1.5 rounded-lg text-[11px] font-mono font-bold border transition-all cursor-pointer ${
                         mp3Bitrate === br
-                          ? "bg-white/15 text-white border-white/30"
-                          : "bg-zinc-900 text-zinc-400 border-white/5 hover:text-white"
+                          ? "bg-white text-zinc-950 border-white shadow"
+                          : "bg-zinc-900 text-zinc-400 border-white/10 hover:text-white"
                       }`}
                     >
-                      {br} kbps
+                      {br}k
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-zinc-500">
+                  96k–128k paling hemat ukuran (&lt;2 MB); 192k–320k detail maksimal.
+                </p>
+              </div>
+            )}
+
+            {/* Channel Mode & Sample Rate Size Optimizer */}
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold text-zinc-300 block">
+                  Kanal Audio:
+                </label>
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-900 border border-white/5">
+                  {(["stereo", "mono"] as const).map((ch) => (
+                    <button
+                      key={ch}
+                      type="button"
+                      onClick={() => setExportChannelMode(ch)}
+                      className={`py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase cursor-pointer ${
+                        exportChannelMode === ch
+                          ? "bg-white/15 text-white border border-white/25"
+                          : "text-zinc-500 hover:text-white"
+                      }`}
+                    >
+                      {ch}
                     </button>
                   ))}
                 </div>
               </div>
-            )}
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold text-zinc-300 block">
+                  Sample Rate:
+                </label>
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zinc-900 border border-white/5">
+                  {([22050, 44100] as const).map((sr) => (
+                    <button
+                      key={sr}
+                      type="button"
+                      onClick={() => setExportSampleRate(sr)}
+                      className={`py-1.5 rounded-lg text-[11px] font-mono font-bold cursor-pointer ${
+                        exportSampleRate === sr
+                          ? "bg-white/15 text-white border border-white/25"
+                          : "text-zinc-500 hover:text-white"
+                      }`}
+                    >
+                      {sr === 22050 ? "22kHz" : "44.1kHz"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
 
             {/* Strip Metadata Checkbox */}
             <div className="flex items-center gap-2 pt-1">
@@ -1226,7 +1220,7 @@ sound:Play()`;
               <span>
                 {isProcessing
                   ? `Merender Audio Pipeline (${processProgress}%)...`
-                  : `Bypass & Unduh Format ${targetFormat}`}
+                  : `Bypass & Render ${targetFormat}`}
               </span>
             </button>
           </div>
@@ -1237,7 +1231,14 @@ sound:Play()`;
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-bold text-white">Audio Hasil Bypass Siap!</span>
+                  <span className="text-xs font-bold text-white">
+                    Hasil Siap!{" "}
+                    {lastExportedSize > 0 && (
+                      <span className="text-emerald-400 font-mono">
+                        ({(lastExportedSize / (1024 * 1024)).toFixed(2)} MB)
+                      </span>
+                    )}
+                  </span>
                 </div>
                 <span className="text-[10px] font-mono text-zinc-400">
                   {formatDuration(exportedCurrentTime)} / {formatDuration(exportedDuration)}
@@ -1267,11 +1268,11 @@ sound:Play()`;
 
                 <a
                   href={lastExportedUrl}
-                  download={audioFileName ? `bypassed_${audioFileName}` : `joverse_bypass_${Date.now()}.${targetFormat.toLowerCase()}`}
+                  download={lastExportedFileName || `joverse_bypass_${Date.now()}.${targetFormat.toLowerCase()}`}
                   className="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs text-center border border-white/15 transition-all flex items-center justify-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Download File</span>
+                  <span>Download {targetFormat}</span>
                 </a>
               </div>
             </div>

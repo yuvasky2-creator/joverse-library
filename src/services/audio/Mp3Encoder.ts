@@ -7,7 +7,7 @@ const lamejs = (lamejsModule as any).default || lamejsModule;
 export class Mp3Encoder {
   public static async encode(
     audioBuffer: AudioBuffer,
-    bitrate: 128 | 192 | 256 | 320 = 192,
+    bitrate: 96 | 128 | 192 | 256 | 320 = 128,
     forceChannels?: 1 | 2,
     onProgress?: (percent: number) => void
   ): Promise<Blob> {

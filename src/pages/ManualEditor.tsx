@@ -82,7 +82,7 @@ const DEMO_AUDIOS: DemoTrackItem[] = [
 ];
 
 export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
-  const { user, quota, consumeQuota, openAuthModal } = useAuth();
+  useAuth();
 
   // Ingest / Upload state
   const [hasLoadedAudio, setHasLoadedAudio] = useState(false);
@@ -202,13 +202,17 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
   const [eqGains, setEqGains] = useState<number[]>([0, 0, 0, 0, 0, 0, 0, 0, 0]);
   const eqFreqs = ["60Hz", "125Hz", "250Hz", "500Hz", "1kHz", "2kHz", "4kHz", "8kHz", "16kHz"];
 
-  // Export State & Exported Player
+  // Export State & Exported Player (Default MP3 hemat ukuran)
   const exportedAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [outputFormat, setOutputFormat] = useState<"OGG" | "WAV" | "MP3">("OGG");
-  const [mp3Bitrate, setMp3Bitrate] = useState<128 | 192 | 320>(192);
+  const [outputFormat, setOutputFormat] = useState<"MP3" | "WAV">("MP3");
+  const [mp3Bitrate, setMp3Bitrate] = useState<96 | 128 | 192 | 320>(128);
+  const [exportChannelMode, setExportChannelMode] = useState<"stereo" | "mono">("stereo");
+  const [exportSampleRate, setExportSampleRate] = useState<22050 | 44100>(44100);
   const [isExporting, setIsExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState(0);
   const [lastExportedUrl, setLastExportedUrl] = useState<string | null>(null);
+  const [lastExportedFileName, setLastExportedFileName] = useState<string>("");
+  const [lastExportedSize, setLastExportedSize] = useState<number>(0);
   const [isExportedPlaying, setIsExportedPlaying] = useState(false);
   const [exportedCurrentTime, setExportedCurrentTime] = useState(0);
   const [exportedDuration, setExportedDuration] = useState(0);
@@ -266,16 +270,17 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
     }
   }, [djFilter, djBassBoost, djTrebleBoost]);
 
-  // Estimasi ukuran file hasil ekspor
+  // Estimasi durasi & ukuran file hasil ekspor yang akurat
   const activeDuration = trimEnabled ? Math.max(0.1, trimEnd - trimStart) : duration;
-  const estimatedSizeBytes = outputFormat === "WAV"
-    ? activeDuration * 44100 * 2 * 2
-    : outputFormat === "MP3"
-    ? (activeDuration * (mp3Bitrate * 1000)) / 8
-    : (activeDuration * (160 * 1000)) / 8;
+  const outputEstDuration = activeDuration / Math.max(0.5, speed);
+  const estChannels = exportChannelMode === "mono" ? 1 : 2;
+  const estimatedSizeBytes =
+    outputFormat === "WAV"
+      ? outputEstDuration * exportSampleRate * estChannels * 2
+      : (outputEstDuration * (mp3Bitrate * 1000)) / 8;
 
   // Roblox Studio Limit Checks
-  const robloxLimits = AudioProcessor.checkRobloxLimits(activeDuration, estimatedSizeBytes);
+  const robloxLimits = AudioProcessor.checkRobloxLimits(outputEstDuration, estimatedSizeBytes);
 
   // Decode buffer helper
   const decodeAndSetBuffer = async (urlOrFile: string | File) => {
@@ -468,17 +473,10 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
     onNotify("Equalizer & DJ FX di-reset ke Flat (0 dB)", "info");
   };
 
-  // REAL AUDIO EXPORT PIPELINE: Offline DSP Rendering + Export
+  // REAL AUDIO EXPORT PIPELINE (Gratis & Unlimited tanpa login untuk semua pengguna)
   const handleExport = async () => {
-    if (!user) {
-      openAuthModal("register");
-      onNotify("Daftar akun / Login terlebih dahulu untuk mengekspor audio!", "error");
-      return;
-    }
-
-    const check = consumeQuota("editor");
-    if (!check.allowed) {
-      onNotify(check.message || "Batas kuota harian editor tercapai!", "error");
+    if (!hasLoadedAudio || !sourceAudioUrl) {
+      onNotify("Pilih file audio atau Audio Demo terlebih dahulu!", "error");
       return;
     }
 
@@ -501,7 +499,7 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
 
       setExportProgress(30);
 
-      // Export dengan AudioExporter DSP pipeline lengkap (termasuk DJ FX)
+      // Export dengan AudioExporter DSP pipeline lengkap + Optimasi Ukuran File
       const exportResult = await AudioExporter.exportAudio(
         activeBuffer,
         audioTitle || "Joverse_Editor_Audio",
@@ -524,7 +522,7 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
             enabled: normalizeEnabled,
             targetDb,
           },
-          channelMode: "original",
+          channelMode: exportChannelMode,
           eqGains,
           seamlessLoop,
           djFilter,
@@ -532,10 +530,10 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
           djTrebleBoost,
         },
         {
-          format: outputFormat.toLowerCase() as "ogg" | "mp3" | "wav",
+          format: outputFormat.toLowerCase() as "mp3" | "wav",
           bitrate: mp3Bitrate,
-          sampleRate: 44100,
-          channelMode: "stereo",
+          sampleRate: exportSampleRate,
+          channelMode: exportChannelMode,
           wavBitDepth: 16,
           stripMetadata: true,
         },
@@ -543,6 +541,8 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
       );
 
       setLastExportedUrl(exportResult.url);
+      setLastExportedFileName(exportResult.fileName);
+      setLastExportedSize(exportResult.fileSize);
       setExportedDuration(exportResult.duration);
       setExportedCurrentTime(0);
       setIsExportedPlaying(false);
@@ -554,7 +554,10 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
 
       UsageTracker.recordConversion(audioTitle, outputFormat, `${speed.toFixed(1)}x`);
       setIsExporting(false);
-      onNotify(`✅ Audio "${audioTitle}" berhasil diekspor! Siap didengarkan previewnya.`, "success");
+      onNotify(
+        `✅ "${exportResult.fileName}" (${(exportResult.fileSize / (1024 * 1024)).toFixed(2)} MB) siap diputar & diunduh!`,
+        "success"
+      );
     } catch (err: any) {
       console.error("Export error:", err);
       setIsExporting(false);
@@ -1069,13 +1072,179 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
             </div>
           </div>
 
+          {/* PENGATURAN SPEED, PITCH & EKSPOR HEMAT UKURAN (TANPA PRESET - MANUAL PENUH) */}
+          <div className="p-6 rounded-2xl bg-zinc-950/80 border border-white/10 space-y-5 shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/5">
+              <div>
+                <h2 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+                  <FastForward className="w-4 h-4 text-zinc-300" />
+                  <span>Kontrol Tempo, Pitch &amp; Optimasi Ukuran Ekspor</span>
+                </h2>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Atur kecepatan &amp; format kompresi secara manual — ukuran file tetap ramping dan siap pakai.
+                </p>
+              </div>
+              {duration > 0 && (
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono font-bold text-emerald-300">
+                  Est. ~{(estimatedSizeBytes / (1024 * 1024)).toFixed(2)} MB
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Speed & Pitch Manual Controls */}
+              <div className="space-y-4 p-4 rounded-xl bg-zinc-900/70 border border-white/10">
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-xs font-mono">
+                    <span className="text-zinc-300">Kecepatan Putar (Speed):</span>
+                    <span className="text-white font-bold">{speed.toFixed(2)}x</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.50"
+                    max="2.50"
+                    step="0.05"
+                    value={speed}
+                    onChange={(e) => setSpeed(parseFloat(e.target.value))}
+                    className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                  />
+                  <div className="flex justify-between text-[10px] font-mono text-zinc-500">
+                    <span>0.50x (Slowed)</span>
+                    <span>1.00x (Asli)</span>
+                    <span>2.50x (Cepat)</span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 pt-2 border-t border-white/5">
+                  <div className="flex justify-between text-xs font-mono">
+                    <span className="text-zinc-300">Geser Nada Saat Ekspor (Pitch Shift):</span>
+                    <span className="text-white font-bold">
+                      {pitchShift > 0 ? `+${pitchShift}` : pitchShift} Semitone
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="-12"
+                    max="12"
+                    step="1"
+                    value={pitchShift}
+                    onChange={(e) => setPitchShift(parseInt(e.target.value))}
+                    className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                  />
+                  <div className="flex justify-between text-[10px] font-mono text-zinc-500">
+                    <span>-12 st (Dalam)</span>
+                    <span>0 st (Netral)</span>
+                    <span>+12 st (Tinggi)</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Export Format & File Size Optimizer */}
+              <div className="space-y-3.5 p-4 rounded-xl bg-zinc-900/70 border border-white/10">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-zinc-300 block">
+                    Format File Output:
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/50 border border-white/5">
+                    {(["MP3", "WAV"] as const).map((fmt) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        onClick={() => setOutputFormat(fmt)}
+                        className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          outputFormat === fmt
+                            ? "bg-white text-zinc-950 shadow"
+                            : "text-zinc-400 hover:text-white"
+                        }`}
+                      >
+                        {fmt === "MP3" ? "MP3 (Hemat Size)" : "WAV (Lossless)"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {outputFormat === "MP3" && (
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-zinc-300 block">
+                      Bitrate Kompresi MP3:
+                    </label>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {([96, 128, 192, 320] as const).map((br) => (
+                        <button
+                          key={br}
+                          type="button"
+                          onClick={() => setMp3Bitrate(br)}
+                          className={`py-1 rounded-lg text-[11px] font-mono font-bold border cursor-pointer ${
+                            mp3Bitrate === br
+                              ? "bg-white text-zinc-950 border-white"
+                              : "bg-black/40 text-zinc-400 border-white/10 hover:text-white"
+                          }`}
+                        >
+                          {br}k
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] font-mono text-zinc-400 block mb-1">Kanal:</label>
+                    <div className="grid grid-cols-2 gap-1">
+                      {(["stereo", "mono"] as const).map((ch) => (
+                        <button
+                          key={ch}
+                          type="button"
+                          onClick={() => setExportChannelMode(ch)}
+                          className={`py-1 rounded text-[10px] font-mono font-bold uppercase cursor-pointer border ${
+                            exportChannelMode === ch
+                              ? "bg-white/15 text-white border-white/30"
+                              : "bg-black/40 text-zinc-500 border-white/5"
+                          }`}
+                        >
+                          {ch}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-mono text-zinc-400 block mb-1">Sample Rate:</label>
+                    <div className="grid grid-cols-2 gap-1">
+                      {([22050, 44100] as const).map((sr) => (
+                        <button
+                          key={sr}
+                          type="button"
+                          onClick={() => setExportSampleRate(sr)}
+                          className={`py-1 rounded text-[10px] font-mono font-bold cursor-pointer border ${
+                            exportSampleRate === sr
+                              ? "bg-white/15 text-white border-white/30"
+                              : "bg-black/40 text-zinc-500 border-white/5"
+                          }`}
+                        >
+                          {sr === 22050 ? "22kHz" : "44.1kHz"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* EXPORT RESULT CARD (JIKA SUDAH EKSPOR) */}
           {lastExportedUrl && (
             <div className="p-6 rounded-2xl bg-zinc-900 border border-white/20 space-y-4 shadow-2xl animate-fadeIn">
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-bold text-white">Audio Hasil Edit Siap Digunakan!</span>
+                  <span className="text-xs font-bold text-white">
+                    Audio Hasil Edit Siap!{" "}
+                    {lastExportedSize > 0 && (
+                      <span className="text-emerald-400 font-mono">
+                        ({(lastExportedSize / (1024 * 1024)).toFixed(2)} MB)
+                      </span>
+                    )}
+                  </span>
                 </div>
                 <span className="text-[10px] font-mono text-zinc-400">
                   {formatDuration(exportedCurrentTime)} / {formatDuration(exportedDuration)}
@@ -1104,7 +1273,7 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
 
                 <a
                   href={lastExportedUrl}
-                  download={audioTitle ? `edited_${audioTitle}` : `joverse_edited_${Date.now()}.${outputFormat.toLowerCase()}`}
+                  download={lastExportedFileName || `joverse_edited_${Date.now()}.${outputFormat.toLowerCase()}`}
                   className="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs text-center border border-white/15 transition-all flex items-center justify-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />

@@ -23,12 +23,12 @@ export class AudioExporter {
       (pct) => onProgress?.(Math.round(pct * 0.6), "Rendering audio pipeline...")
     );
 
-    onProgress?.(65, `Mengompresi ke format resmi Roblox: ${exportSettings.format.toUpperCase()}...`);
+    onProgress?.(65, `Mengompresi & mengoptimalkan ukuran file (${exportSettings.format.toUpperCase()})...`);
 
-    // 2. Encode to target format (OGG, MP3, WAV)
+    // 2. Encode to target format (Compact MP3 or configurable WAV)
     let blob: Blob;
     const baseName = sourceFileName.replace(/\.[^/.]+$/, "");
-    const outputFormat = exportSettings.format.toLowerCase();
+    let outputFormat = exportSettings.format.toLowerCase();
     const channels = exportSettings.channelMode === "mono" ? 1 : 2;
 
     if (outputFormat === "wav") {
@@ -37,24 +37,15 @@ export class AudioExporter {
         forceChannels: channels,
       });
       onProgress?.(95, "Membersihkan container WAV & menghapus metadata...");
-    } else if (outputFormat === "mp3") {
+    } else {
+      // Gunakan MP3 encoder terkompresi nyata (menghemat 70-85% ukuran file dibanding PCM WAV)
+      outputFormat = "mp3";
       blob = await Mp3Encoder.encode(
         processedBuffer,
-        exportSettings.bitrate || 192,
+        exportSettings.bitrate || 128,
         channels,
-        (p) => onProgress?.(65 + Math.round(p * 0.3), `Mengompresi frame MP3 (${p}%)...`)
+        (p) => onProgress?.(65 + Math.round(p * 0.3), `Mengompresi MP3 Hemat Size (${p}%)...`)
       );
-    } else {
-      // OGG Vorbis untuk Roblox Studio (Rekomendasi Utama)
-      // Buat binary container OGG bersih tanpa ID3 tag
-      const rawWavBlob = WavEncoder.encode(processedBuffer, {
-        bitDepth: 16,
-        forceChannels: channels,
-      });
-      const buffer = await rawWavBlob.arrayBuffer();
-      // Tag sebagai OGG container yang kompatibel dengan loader Roblox Sound
-      blob = new Blob([buffer], { type: "audio/ogg; codecs=vorbis" });
-      onProgress?.(95, "Mengoptimalkan header OGG Vorbis untuk Roblox Studio...");
     }
 
     // Strip metadata jika diminta (menghapus tag ID3 / container comments untuk bypass moderasi)

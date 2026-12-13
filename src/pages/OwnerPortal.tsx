@@ -91,20 +91,17 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
   // Gallery Albums State
   const [albums, setAlbums] = useState<any[]>(() => {
     try {
-      const raw = localStorage.getItem("joverse_user_uploaded_albums");
+      const raw = localStorage.getItem("joverse_user_uploaded_albums_v2");
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
     }
   });
 
-  // Registered Users list (managed)
+  // Staff Accounts list (Hanya Owner & Admin sesuai kebijakan akses)
   const [userList, setUserList] = useState([
-    { id: "usr-1", username: "Alex_RobloxDev", role: "member" as UserRole, quota: "10/10", lastActive: "10 mnt lalu" },
-    { id: "usr-2", username: "DimasStudio", role: "member" as UserRole, quota: "Unlimited", lastActive: "25 mnt lalu" },
-    { id: "usr-3", username: "Rian_Creative", role: "member" as UserRole, quota: "Unlimited", lastActive: "1 jam lalu" },
-    { id: "usr-4", username: "Admin_Joverse", role: "admin" as UserRole, quota: "Unlimited", lastActive: "Online" },
-    { id: "usr-5", username: "JoverseStudio_Owner", role: "owner" as UserRole, quota: "Unlimited", lastActive: "Online" },
+    { id: "usr-4", username: "Admin Joverse", role: "admin" as UserRole, quota: "Unlimited", lastActive: "Aktif" },
+    { id: "usr-5", username: "Joverse Studio", role: "owner" as UserRole, quota: "Unlimited", lastActive: "Owner Utama" },
   ]);
 
   // Audio Previews State
@@ -132,21 +129,21 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
   const [newOwnerPass, setNewOwnerPass] = useState("");
   const [newAdminPass, setNewAdminPass] = useState("");
 
-  // Feedbacks
+  // Feedbacks (disinkronkan permanen dari /api/community)
   const [feedbacks, setFeedbacks] = useState<UserFeedback[]>(() => {
     try {
-      const raw = localStorage.getItem("joverse_user_feedbacks_v3");
+      const raw = localStorage.getItem("joverse_user_feedbacks_v5");
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
     }
   });
 
-  // Fetch gallery albums
+  // Fetch gallery albums & community feedbacks
   useEffect(() => {
     const fetchGallery = async () => {
       try {
-        const res = await fetch("/api/gallery");
+        const res = await fetch(`/api/gallery?_t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const json = await res.json();
           if (Array.isArray(json.albums)) {
@@ -155,7 +152,22 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
         }
       } catch {}
     };
+
+    const fetchCommunity = async () => {
+      try {
+        const res = await fetch(`/api/community?_t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.feedbacks)) {
+            setFeedbacks(json.feedbacks);
+            localStorage.setItem("joverse_user_feedbacks_v5", JSON.stringify(json.feedbacks));
+          }
+        }
+      } catch {}
+    };
+
     fetchGallery();
+    fetchCommunity();
   }, []);
 
   // Protected Gate: Hanya Owner & Admin
@@ -274,10 +286,17 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
     onNotify?.("Map berhasil dihapus dari showcase portofolio!", "info");
   };
 
-  const handleDeleteFeedback = (id: string) => {
+  const handleDeleteFeedback = async (id: string) => {
     const updated = feedbacks.filter((f) => f.id !== id);
     setFeedbacks(updated);
-    localStorage.setItem("joverse_user_feedbacks_v3", JSON.stringify(updated));
+    localStorage.setItem("joverse_user_feedbacks_v5", JSON.stringify(updated));
+    try {
+      await fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_feedback", id }),
+      });
+    } catch {}
     onNotify?.("Feedback berhasil dimoderasi / dihapus!", "info");
   };
 
@@ -410,15 +429,15 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
           </div>
         )}
 
-        {/* 2. USER MANAGEMENT */}
+        {/* 2. STAFF MANAGEMENT */}
         {activeTab === "users" && (
           <div className="space-y-6">
             <div>
               <h3 className="text-base font-bold text-white font-['Sora']">
-                Daftar &amp; Manajemen Pengguna
+                Manajemen Akun Staf (Owner &amp; Admin)
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Ubah peran (role) pengguna secara dinamis antara User, Admin, dan Owner.
+                Pengguna umum bebas menggunakan seluruh tools tanpa akun. Panel ini khusus mengatur akun pengelola resmi (Owner &amp; Admin).
               </p>
             </div>
 
@@ -460,7 +479,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
                       onChange={(e) => handleUserRoleChange(usr.id, e.target.value as UserRole)}
                       className="px-3 py-1.5 rounded-lg bg-zinc-950 border border-white/15 text-xs text-white focus:outline-none cursor-pointer"
                     >
-                      <option value="member">User Biasa (Member)</option>
                       <option value="admin">Admin Staf</option>
                       <option value="owner">Owner Studio</option>
                     </select>

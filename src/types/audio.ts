@@ -44,7 +44,7 @@ export interface ProcessingSettings {
 
 export interface ExportSettings {
   format: 'ogg' | 'mp3' | 'wav';
-  bitrate: 128 | 192 | 256 | 320; // kbps for MP3
+  bitrate: 96 | 128 | 192 | 256 | 320; // kbps for MP3
   sampleRate: 22050 | 44100 | 48000;
   channelMode: 'mono' | 'stereo';
   wavBitDepth: 16 | 24 | 32;

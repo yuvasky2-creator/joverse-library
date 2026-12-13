@@ -96,13 +96,12 @@
 .bgfx {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(900px 500px at 20% -10%, rgba(255, 255, 255, 0.05), transparent 60%),
-    radial-gradient(800px 500px at 80% 25%, rgba(255, 255, 255, 0.03), transparent 60%),
-    radial-gradient(1000px 600px at 50% 90%, rgba(255, 255, 255, 0.03), transparent 65%),
-    linear-gradient(180deg, #09090b 0%, #0c0c0f 50%, #09090b 100%);
+    radial-gradient(900px 500px at 20% -10%, rgba(255, 255, 255, 0.04), transparent 60%),
+    radial-gradient(800px 500px at 80% 25%, rgba(255, 255, 255, 0.025), transparent 60%),
+    radial-gradient(1000px 600px at 50% 90%, rgba(255, 255, 255, 0.025), transparent 65%);
 }
 
 /* Container wrapper matching Joverse Studio HTML */

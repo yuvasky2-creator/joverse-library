@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState, useEffect, useCallback, useRef } from "react";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { DiscordAuthModal } from "@/components/auth/DiscordAuthModal";
+import { DiscordGateModal } from "@/components/auth/DiscordGateModal";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Home } from "@/pages/Home";
@@ -58,6 +59,7 @@ function resolveTargetRoute(): string {
 }
 
 export const AppContent: React.FC = () => {
+  const { justEnteredTransition } = useAuth();
   const [currentRoute, setCurrentRoute] = useState<string>(() => resolveTargetRoute());
   const [tabLoader, setTabLoader] = useState<{ visible: boolean; label: string }>({
     visible: false,
@@ -152,17 +154,15 @@ export const AppContent: React.FC = () => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const [bgReady, setBgReady] = useState(false);
+  const [bgReady, setBgReady] = useState(true);
 
-  // Lazy-mount animated 3D background right after first paint so LCP is never delayed
   useEffect(() => {
-    const timer = setTimeout(() => setBgReady(true), 120);
-    return () => clearTimeout(timer);
+    setBgReady(true);
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#09090b] text-white selection:bg-white/20 selection:text-white relative">
-      {/* Static Ambient Radial Base + Lazy-Loaded 3D Living Background */}
+    <div className="min-h-screen flex flex-col bg-transparent text-white selection:bg-white/20 selection:text-white relative isolate">
+      {/* Static Ambient Radial Base + Global Custom Web Background & 3D Constellation */}
       <div className="bgfx" aria-hidden="true" />
       {bgReady && (
         <Suspense fallback={null}>
@@ -170,58 +170,68 @@ export const AppContent: React.FC = () => {
         </Suspense>
       )}
 
-      {/* Main Navigation (Organized Beranda / Tool / Commission Tabs) */}
-      <Navbar
-        currentRoute={currentRoute}
-        onRouteChange={navigateTo}
+      {/* Main Content Layer above Background */}
+      <div className="relative z-10 flex-1 flex flex-col">
+        {/* Main Navigation (Organized Beranda / Tool / Commission Tabs) */}
+        <Navbar
+          currentRoute={currentRoute}
+          onRouteChange={navigateTo}
+        />
+
+        {/* Active Page View with lightweight GPU section transition */}
+        <main key={currentRoute} className="flex-1 w-full section-transition">
+          {currentRoute === "home" && <Home onRouteChange={navigateTo} />}
+
+          {/* 1. Bypass Audio Transcoder */}
+          {currentRoute === "bypass" && (
+            <Bypass onNotify={(msg, type) => addToast(type || "info", msg)} />
+          )}
+
+          {/* 2. Manual Audio Editor (9-Band EQ) */}
+          {currentRoute === "editor" && (
+            <ManualEditor onNotify={(msg, type) => addToast(type || "info", msg)} />
+          )}
+
+          {/* 3. Showcase Gallery */}
+          {currentRoute === "gallery" && (
+            <Gallery onNotify={(msg, type) => addToast(type || "info", msg)} />
+          )}
+
+          {/* 4. Pricing (Roblox Map Creation + QRIS) */}
+          {currentRoute === "pricing" && (
+            <Pricing onNotify={(msg, type) => addToast(type || "info", msg)} />
+          )}
+
+          {/* 5. Portofolio Roblox Map */}
+          {currentRoute === "portfolio" && (
+            <Portfolio onNotify={(msg, type) => addToast(type || "info", msg)} />
+          )}
+
+          {/* Staff Admin Portal */}
+          {currentRoute === "admin" && (
+            <OwnerPortal onNotify={(msg, type) => addToast(type || "info", msg)} />
+          )}
+
+          {/* Secondary Info Pages */}
+          {currentRoute === "docs" && <Docs />}
+          {currentRoute === "about" && <About />}
+        </main>
+
+        {/* Footer */}
+        <Footer onRouteChange={navigateTo} />
+      </div>
+
+      {/* 3D Entrance / Tab Loading Overlay */}
+      <TabLoader3D
+        visible={justEnteredTransition || tabLoader.visible}
+        targetLabel={tabLoader.label}
+        mode={justEnteredTransition ? "entrance" : "tab"}
       />
 
-      {/* Active Page View with lightweight GPU section transition */}
-      <main key={currentRoute} className="flex-1 w-full section-transition">
-        {currentRoute === "home" && <Home onRouteChange={navigateTo} />}
+      {/* Initial Discord Community Join Gate */}
+      <DiscordGateModal />
 
-        {/* 1. Bypass Audio Transcoder */}
-        {currentRoute === "bypass" && (
-          <Bypass onNotify={(msg, type) => addToast(type || "info", msg)} />
-        )}
-
-        {/* 2. Manual Audio Editor (9-Band EQ) */}
-        {currentRoute === "editor" && (
-          <ManualEditor onNotify={(msg, type) => addToast(type || "info", msg)} />
-        )}
-
-        {/* 3. Showcase Gallery */}
-        {currentRoute === "gallery" && (
-          <Gallery onNotify={(msg, type) => addToast(type || "info", msg)} />
-        )}
-
-        {/* 4. Pricing (Roblox Map Creation + QRIS) */}
-        {currentRoute === "pricing" && (
-          <Pricing onNotify={(msg, type) => addToast(type || "info", msg)} />
-        )}
-
-        {/* 5. Portofolio Roblox Map */}
-        {currentRoute === "portfolio" && (
-          <Portfolio onNotify={(msg, type) => addToast(type || "info", msg)} />
-        )}
-
-        {/* Staff Admin Portal */}
-        {currentRoute === "admin" && (
-          <OwnerPortal onNotify={(msg, type) => addToast(type || "info", msg)} />
-        )}
-
-        {/* Secondary Info Pages */}
-        {currentRoute === "docs" && <Docs />}
-        {currentRoute === "about" && <About />}
-      </main>
-
-      {/* Footer */}
-      <Footer onRouteChange={navigateTo} />
-
-      {/* 3D Tab Loading Overlay */}
-      <TabLoader3D visible={tabLoader.visible} targetLabel={tabLoader.label} />
-
-      {/* Auth Modal */}
+      {/* Staff Portal Auth Modal */}
       <DiscordAuthModal />
 
       {/* Toast Notifications */}

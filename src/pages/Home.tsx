@@ -123,15 +123,8 @@ export const Home: React.FC<HomeProps> = ({ onRouteChange }) => {
     <div className="relative min-h-screen">
       {/* ── HERO SECTION DENGAN 3D VISUAL STAGE ── */}
       <section className="relative px-4 pt-12 pb-20 sm:pt-16 sm:pb-24 overflow-hidden border-b border-white/[0.08]">
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src={config.branding.heroBgUrl || "/hero-bg.jpg"}
-            alt="Joverse Studio Background"
-            className="w-full h-full object-cover object-center opacity-25 select-none pointer-events-none"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/82 to-[#09090b]/60" />
-        </div>
+        {/* Soft translucent gradient overlay letting the global web background shine through */}
+        <div className="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#050507]/25 via-[#050507]/50 to-[#050507]/75" />
 
         {/* Hero 2-Column Layout on Desktop, Stacked on Mobile (Zero Overflow on 320px) */}
         <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">

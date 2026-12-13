@@ -39,7 +39,7 @@ const STORAGE_LIKES_KEY = "joverse_user_likes_v5";
 const STORAGE_HISTORY_KEY = "joverse_community_history_v5";
 
 export const FeedbackAndLikeSection: React.FC = () => {
-  const { user } = useAuth();
+  const { user, discordUsername } = useAuth();
 
   // State Likes, Feedbacks & Discord Activity History (100% real data, zero fake seeds)
   const [likes, setLikes] = useState<string[]>(() => {
@@ -70,7 +70,13 @@ export const FeedbackAndLikeSection: React.FC = () => {
   });
 
   // Form & Sync State
-  const [guestName, setGuestName] = useState<string>("");
+  const [guestName, setGuestName] = useState<string>(() => discordUsername || "");
+
+  useEffect(() => {
+    if (discordUsername && !guestName) {
+      setGuestName(discordUsername);
+    }
+  }, [discordUsername, guestName]);
   const [rating, setRating] = useState<number>(5);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [comment, setComment] = useState<string>("");

@@ -10,7 +10,7 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
   const config = getSiteConfig();
 
   return (
-    <footer className="border-t border-white/[0.08] pt-14 pb-8 bg-[#09090b] relative overflow-hidden text-left">
+    <footer className="border-t border-white/[0.08] pt-14 pb-8 bg-[#09090b]/80 backdrop-blur-md relative overflow-hidden text-left">
       <div className="wrap">
         <div className="flex flex-wrap justify-between gap-10 pb-12 border-b border-white/[0.08]">
           {/* Brand & Studio Description */}

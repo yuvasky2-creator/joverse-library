@@ -42,10 +42,14 @@ interface GalleryProps {
   onNotify?: (msg: string, type?: "success" | "error" | "info") => void;
 }
 
-const LOCAL_STORAGE_GALLERY_KEY = "joverse_user_uploaded_albums";
+const LOCAL_STORAGE_GALLERY_KEY = "joverse_user_uploaded_albums_v2";
 
-// Kompresi gambar client-side (Max 1280px, JPEG 0.75) agar aman dari batas 4.5MB Vercel Serverless
-async function compressImageToDataUrl(file: File, maxDim = 1280, quality = 0.78): Promise<string> {
+// Kompresi gambar client-side agar 1-20 foto aman dikirim ke Discord Webhook & batas 4.5MB Vercel
+async function compressImageToDataUrl(
+  file: File,
+  maxDim = 1080,
+  quality = 0.72
+): Promise<string> {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -79,7 +83,7 @@ async function compressImageToDataUrl(file: File, maxDim = 1280, quality = 0.78)
 }
 
 export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
-  const { user, openAuthModal } = useAuth();
+  const { user, openStaffLogin } = useAuth();
   const isOwnerOrAdmin = user?.role === "owner" || user?.role === "admin";
 
   const [albums, setAlbums] = useState<GalleryAlbum[]>(() => {
@@ -110,29 +114,30 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Fetch albums & real-time polling every 5s
+  // Fetch albums & real-time polling every 5s (sinkron 100% dari Discord Webhook backend)
   useEffect(() => {
     let isCancelled = false;
 
+    try {
+      localStorage.removeItem("joverse_user_uploaded_albums");
+    } catch {}
+
     const fetchGallery = async () => {
       try {
-        const res = await fetch("/api/gallery", {
+        const res = await fetch(`/api/gallery?_t=${Date.now()}`, {
+          cache: "no-store",
           headers: { Accept: "application/json" },
         });
         if (res.ok) {
           const data = await res.json();
           if (!isCancelled && Array.isArray(data.albums)) {
-            // Gabungkan album server dengan album lokal
-            const serverAlbums = data.albums;
-            setAlbums((prev) => {
-              const combined = [...serverAlbums];
-              prev.forEach((localAlb) => {
-                if (!combined.some((a) => a.id === localAlb.id)) {
-                  combined.push(localAlb);
-                }
-              });
-              return combined;
-            });
+            setAlbums(data.albums);
+            try {
+              localStorage.setItem(
+                LOCAL_STORAGE_GALLERY_KEY,
+                JSON.stringify(data.albums)
+              );
+            } catch {}
           }
         }
       } catch (err) {
@@ -143,7 +148,9 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
     };
 
     fetchGallery();
-    const timer = setInterval(fetchGallery, 4500);
+    const timer = setInterval(() => {
+      if (!document.hidden) fetchGallery();
+    }, 5000);
 
     return () => {
       isCancelled = true;
@@ -168,12 +175,16 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeAlbum]);
 
-  // Handle Like Toggle Real-Time
+  // Handle Like Toggle Real-Time (synced via Discord Webhook)
   const handleToggleLike = async (albumId: string) => {
-    const currentUserId = user?.username || "guest_" + (localStorage.getItem("joverse_guest_id") || "visitor");
-    if (!localStorage.getItem("joverse_guest_id")) {
-      localStorage.setItem("joverse_guest_id", Math.random().toString(36).substring(2, 8));
+    let guestId = localStorage.getItem("joverse_guest_id");
+    if (!guestId) {
+      guestId = Math.random().toString(36).substring(2, 9);
+      localStorage.setItem("joverse_guest_id", guestId);
     }
+    const discordName = localStorage.getItem("joverse_discord_username") || "";
+    const currentUserId = user?.username || `guest_${guestId}`;
+    const displayName = user?.username || discordName || "Pengunjung Web";
 
     // Optimistic UI update
     setAlbums((prev) => {
@@ -188,7 +199,9 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
             : [...alb.likedUserIds, currentUserId],
         };
       });
-      localStorage.setItem(LOCAL_STORAGE_GALLERY_KEY, JSON.stringify(updated));
+      try {
+        localStorage.setItem(LOCAL_STORAGE_GALLERY_KEY, JSON.stringify(updated));
+      } catch {}
       return updated;
     });
 
@@ -200,12 +213,23 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
           action: "toggle_like",
           albumId,
           userId: currentUserId,
+          username: displayName,
         }),
       });
       if (res.ok) {
         const data = await res.json();
         setAlbums((prev) =>
-          prev.map((alb) => (alb.id === albumId ? { ...alb, likesCount: data.likesCount } : alb))
+          prev.map((alb) =>
+            alb.id === albumId
+              ? {
+                  ...alb,
+                  likesCount: data.likesCount,
+                  likedUserIds: Array.isArray(data.likedUserIds)
+                    ? data.likedUserIds
+                    : alb.likedUserIds,
+                }
+              : alb
+          )
         );
       }
     } catch (err) {
@@ -214,12 +238,13 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
   };
 
   // Handle Delete Single Photo from Album (Owner/Admin)
-  const handleDeleteCurrentPhoto = () => {
+  const handleDeleteCurrentPhoto = async () => {
     if (!activeAlbum) return;
     if (activeAlbum.images.length <= 1) {
       setAlbumToDelete(activeAlbum);
       return;
     }
+    const targetPhoto = activeAlbum.images[activeImageIndex];
     const updatedImages = activeAlbum.images.filter((_, idx) => idx !== activeImageIndex);
     const updatedAlbum = { ...activeAlbum, images: updatedImages };
     setActiveAlbum(updatedAlbum);
@@ -231,7 +256,26 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
       } catch {}
       return updated;
     });
-    onNotify?.("Foto berhasil dihapus dari showcase album!", "success");
+
+    try {
+      const res = await fetch("/api/gallery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "delete_photo",
+          albumId: activeAlbum.id,
+          photoId: targetPhoto?.id,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json.albums)) {
+          setAlbums(json.albums);
+        }
+      }
+    } catch {}
+
+    onNotify?.("Foto berhasil dihapus secara permanen dari showcase album!", "success");
   };
 
   // Handle Delete Album (Owner / Admin only)
@@ -286,12 +330,15 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
     }
 
     const filesToProcess = files.slice(0, remainingSlots);
+    const totalCount = uploadedImages.length + filesToProcess.length;
+    const maxDim = totalCount > 10 ? 860 : 1080;
+    const quality = totalCount > 10 ? 0.62 : 0.72;
     setIsCompressing(true);
 
     try {
       const compressedList = await Promise.all(
         filesToProcess.map(async (file) => {
-          const compressed = await compressImageToDataUrl(file);
+          const compressed = await compressImageToDataUrl(file, maxDim, quality);
           // Ambil nama file tanpa ekstensi untuk dijadikan judul default yang rapi
           const defaultName = file.name
             .replace(/\.[^/.]+$/, "")
@@ -369,7 +416,7 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
       return updated;
     });
 
-    // 2. Kirim ke Backend API
+    // Kirim ke Backend Discord Webhook & Permanent Snapshot agar langsung terlihat semua pengguna
     try {
       const res = await fetch("/api/gallery", {
         method: "POST",
@@ -386,16 +433,30 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
 
       if (res.ok) {
         const data = await res.json();
-        if (data.album) {
+        if (Array.isArray(data.albums)) {
+          setAlbums(data.albums);
+          try {
+            localStorage.setItem(LOCAL_STORAGE_GALLERY_KEY, JSON.stringify(data.albums));
+          } catch {}
+        } else if (data.album) {
           setAlbums((prev) => [data.album, ...prev.filter((a) => a.id !== localNewAlbum.id)]);
         }
-        onNotify?.("Showcase album berhasil diunggah & langsung tampil di web!", "success");
+        onNotify?.(
+          data.webhookDelivered
+            ? "Showcase berhasil diupload permanen ke Discord Webhook & Galeri Web!"
+            : "Showcase album berhasil dipublikasikan ke Galeri Web!",
+          "success"
+        );
       } else {
-        onNotify?.("Album tersimpan di tampilan lokal Anda (tersedia offline).", "info");
+        const errData = await res.json().catch(() => ({}));
+        onNotify?.(
+          errData?.error || "Gagal menyimpan album ke server (periksa ukuran foto).",
+          "error"
+        );
       }
     } catch (err: any) {
       console.warn("Serverless upload warning:", err);
-      onNotify?.("Showcase tersimpan di perangkat lokal & langsung aktif di web!", "info");
+      onNotify?.("Koneksi upload galeri terganggu. Coba ulangi.", "error");
     } finally {
       setIsSubmitting(false);
       setIsUploadModalOpen(false);
@@ -406,13 +467,9 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
   };
 
   const handleOpenUpload = () => {
-    if (!user) {
-      openAuthModal();
-      onNotify?.("Silakan login sebagai Owner atau Admin untuk mengunggah showcase.", "info");
-      return;
-    }
     if (!isOwnerOrAdmin) {
-      onNotify?.("Akses dibatasi: Hanya Owner dan Admin yang memiliki izin mengunggah showcase baru.", "error");
+      openStaffLogin();
+      onNotify?.("Login sebagai Owner atau Admin untuk mengunggah showcase ke Gallery.", "info");
       return;
     }
     setIsUploadModalOpen(true);

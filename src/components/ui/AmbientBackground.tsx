@@ -139,21 +139,21 @@ export const AmbientBackground: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none bg-[#050507]"
+      className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none bg-[#050507]"
       aria-hidden="true"
     >
-      {/* Layer 0: Custom Global Artwork Background with dark studio readability scrim */}
+      {/* Layer 0: Custom Global Artwork Background with balanced vignette for crystal-clear visibility */}
       <img
         src="/images/web-bg.jpg"
         alt=""
         decoding="async"
-        className="absolute inset-0 w-full h-full object-cover object-center opacity-35"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
       />
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 25%, rgba(5,5,7,0.35) 0%, rgba(5,5,7,0.82) 70%, rgba(5,5,7,0.95) 100%)",
+            "radial-gradient(ellipse at 50% 25%, rgba(5,5,7,0.22) 0%, rgba(5,5,7,0.68) 72%, rgba(5,5,7,0.92) 100%)",
         }}
       />
 

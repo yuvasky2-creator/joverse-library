@@ -9,7 +9,6 @@ import {
   Tag,
   Lock,
   ExternalLink,
-  UserPlus,
   LayoutGrid,
   Images,
   Home as HomeIcon,
@@ -32,7 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentRoute,
   onRouteChange,
 }) => {
-  const { user, quota, openAuthModal, openStaffLogin, logout } = useAuth();
+  const { user, openStaffLogin, logout } = useAuth();
   const config = getSiteConfig();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -207,49 +206,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className="text-white font-mono flex items-center gap-1">
                       <Crown className="w-3 h-3 text-zinc-300" /> OWNER
                     </span>
-                  ) : user.role === "admin" ? (
+                  ) : (
                     <span className="text-zinc-300 font-mono flex items-center gap-1">
                       <Shield className="w-3 h-3 text-zinc-400" /> ADMIN
                     </span>
-                  ) : (
-                    user.username
                   )}
                 </span>
                 <span className="text-[10px] font-mono mt-0.5 text-zinc-400">
-                  {user.role === "owner" || user.role === "admin"
-                    ? "UNLIMITED"
-                    : `Bypass: ${quota.bypassUsed}/${quota.bypassLimit} • Edit: ${quota.editorUsed}/${quota.editorLimit}`}
+                  STAFF PORTAL
                 </span>
               </div>
               <button
                 type="button"
                 onClick={logout}
-                title="Keluar"
+                title="Keluar Staf"
                 className="p-1.5 rounded text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
             </div>
-          ) : (
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => openAuthModal("register")}
-                className="nav-click-fx hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-950 bg-gradient-to-b from-white to-zinc-300 hover:to-zinc-200 shadow-md transition-transform cursor-pointer font-['Manrope']"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>Daftar</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openAuthModal("login")}
-                className="nav-click-fx px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 transition-transform cursor-pointer font-['Manrope']"
-              >
-                Masuk
-              </button>
-            </div>
-          )}
+          ) : null}
 
           <button
             type="button"
@@ -260,11 +236,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 openStaffLogin();
               }
             }}
-            title="Portal Owner & Admin"
+            title="Login Staf (Owner & Admin)"
             aria-label="Portal Owner dan Admin"
-            className="nav-click-fx w-8 h-8 rounded-xl flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] text-zinc-400 hover:text-white border border-white/10 transition-colors cursor-pointer"
+            className="nav-click-fx flex items-center gap-1.5 px-2.5 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] text-zinc-300 hover:text-white border border-white/10 transition-colors cursor-pointer text-[11px] font-mono"
           >
             <Lock className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">
+              {user ? "Panel" : "Staf Login"}
+            </span>
           </button>
         </div>
       </div>
