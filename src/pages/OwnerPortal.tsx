@@ -15,7 +15,6 @@ import {
   Pause,
   ExternalLink,
   Lock,
-  TrendingUp,
   Activity,
   Zap,
   Sliders,
@@ -30,11 +29,6 @@ import {
   PortfolioMapItem,
 } from "@/config/siteConfig";
 import { UserFeedback } from "@/components/home/FeedbackAndLikeSection";
-import {
-  GlobalStatsService,
-  LiveGlobalStats,
-  EMPTY_GLOBAL_STATS,
-} from "@/services/analytics/GlobalStatsService";
 import qrisImg from "@/assets/qris-joverse.jpg";
 
 interface OwnerPortalProps {
@@ -59,9 +53,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
     | "feedback"
     | "security"
   >("overview");
-
-  // Real-time Global Stats
-  const [stats, setStats] = useState<LiveGlobalStats>(EMPTY_GLOBAL_STATS);
 
   // Tools Active Status State
   const [toolsState, setToolsState] = useState(() => {
@@ -151,15 +142,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
     }
   });
 
-  // Fetch live stats & gallery albums
+  // Fetch gallery albums
   useEffect(() => {
-    const fetchStats = async () => {
-      const res = await GlobalStatsService.getLiveStats();
-      setStats(res.stats);
-    };
-    fetchStats();
-    const interval = setInterval(fetchStats, 15000);
-
     const fetchGallery = async () => {
       try {
         const res = await fetch("/api/gallery");
@@ -172,8 +156,6 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
       } catch {}
     };
     fetchGallery();
-
-    return () => clearInterval(interval);
   }, []);
 
   // Protected Gate: Hanya Owner & Admin
@@ -313,7 +295,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
   };
 
   const tabs = [
-    { id: "overview", label: "Overview", icon: <TrendingUp className="w-3.5 h-3.5" /> },
+    { id: "overview", label: "Overview", icon: <Shield className="w-3.5 h-3.5" /> },
     { id: "users", label: "Users", icon: <Users className="w-3.5 h-3.5" /> },
     { id: "tools", label: "Tools", icon: <Zap className="w-3.5 h-3.5" /> },
     { id: "gallery", label: "Gallery", icon: <Images className="w-3.5 h-3.5" /> },
@@ -395,58 +377,34 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
             <div className="flex items-center justify-between pb-4 border-b border-white/5">
               <div>
                 <h3 className="text-base font-bold text-white font-['Sora']">
-                  Ringkasan Sistem &amp; Metrik Real-Time
+                  Ringkasan Studio &amp; Konfigurasi Aktif
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Aktivitas terkini pengguna terhubung langsung dengan backend serverless.
+                  Ringkasan status layanan, album gallery, portofolio map, dan ulasan komunitas Discord.
                 </p>
               </div>
               <span className="px-2.5 py-1 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Live Feed
+                Studio Ready
               </span>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-zinc-900/70 border border-white/5 space-y-1">
-                <span className="text-[10px] text-zinc-500 font-mono uppercase">Total Kunjungan</span>
-                <div className="text-2xl font-black text-white font-mono">{stats.totalVisits}</div>
+                <span className="text-[10px] text-zinc-500 font-mono uppercase">Album Gallery</span>
+                <div className="text-2xl font-black text-white font-mono">{albums.length}</div>
               </div>
               <div className="p-4 rounded-xl bg-zinc-900/70 border border-white/5 space-y-1">
-                <span className="text-[10px] text-zinc-500 font-mono uppercase">Pengunjung Unik</span>
-                <div className="text-2xl font-black text-white font-mono">{stats.uniqueVisitors}</div>
+                <span className="text-[10px] text-zinc-500 font-mono uppercase">Portofolio Map</span>
+                <div className="text-2xl font-black text-white font-mono">{config.portfolioMaps.length}</div>
               </div>
               <div className="p-4 rounded-xl bg-zinc-900/70 border border-white/5 space-y-1">
-                <span className="text-[10px] text-zinc-500 font-mono uppercase">Total Eksekusi Tools</span>
-                <div className="text-2xl font-black text-white font-mono">{stats.totalToolUsage}</div>
+                <span className="text-[10px] text-zinc-500 font-mono uppercase">Paket Layanan Map</span>
+                <div className="text-2xl font-black text-white font-mono">{config.mapServices.length}</div>
               </div>
               <div className="p-4 rounded-xl bg-zinc-900/70 border border-white/5 space-y-1">
-                <span className="text-[10px] text-zinc-500 font-mono uppercase">User Aktif Saat Ini</span>
-                <div className="text-2xl font-black text-emerald-400 font-mono flex items-center gap-2">
-                  <span>{stats.activeUsers}</span>
-                  {stats.activeUsers > 0 && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />}
-                </div>
-              </div>
-            </div>
-
-            {/* Recent audit log */}
-            <div className="space-y-3 pt-3">
-              <h4 className="text-xs font-bold text-white font-mono uppercase tracking-wider">
-                Log Aktivitas Pengguna Terakhir
-              </h4>
-              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                {stats.recentEvents.map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="p-3 rounded-xl bg-zinc-900 border border-white/5 flex items-center justify-between text-xs font-mono"
-                  >
-                    <div>
-                      <span className="text-white font-bold">{ev.event}</span>
-                      <span className="text-zinc-500 text-[10px] ml-2">oleh {ev.user}</span>
-                    </div>
-                    <span className="text-zinc-400 text-[10px]">{ev.time}</span>
-                  </div>
-                ))}
+                <span className="text-[10px] text-zinc-500 font-mono uppercase">Ulasan Tersimpan</span>
+                <div className="text-2xl font-black text-emerald-400 font-mono">{feedbacks.length}</div>
               </div>
             </div>
           </div>
@@ -638,10 +596,12 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
                   <span className="text-[10px] font-bold text-zinc-400 font-mono uppercase">{srv.category}</span>
                   <div className="text-sm font-bold text-white font-['Sora']">{srv.title}</div>
                   <div className="text-xs font-mono text-white font-bold">{srv.fullRange}</div>
-                  <div className="text-[11px] text-zinc-400 pt-2 border-t border-white/5 space-y-1 font-mono">
-                    <div>Free Asset: {srv.freeAssetTier}</div>
-                    <div>Premium Costume: {srv.premiumAssetTier}</div>
-                  </div>
+                  {(srv.freeAssetTier || srv.premiumAssetTier) && (
+                    <div className="text-[11px] text-zinc-400 pt-2 border-t border-white/5 space-y-1 font-mono">
+                      {srv.freeAssetTier && <div>Free Asset: {srv.freeAssetTier}</div>}
+                      {srv.premiumAssetTier && <div>Premium Costume: {srv.premiumAssetTier}</div>}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

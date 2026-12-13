@@ -299,20 +299,26 @@ export const Pricing: React.FC<PricingProps> = ({ onNotify }) => {
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-white/10 space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-zinc-400 shrink-0">Free Asset</span>
-                        <span className="font-mono font-semibold text-zinc-200 whitespace-nowrap tabular-nums text-[11px] sm:text-xs">
-                          {srv.freeAssetTier}
-                        </span>
+                    {(srv.freeAssetTier || srv.premiumAssetTier) && (
+                      <div className="pt-3 border-t border-white/10 space-y-2">
+                        {srv.freeAssetTier && (
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-zinc-400 shrink-0">Free Asset</span>
+                            <span className="font-mono font-semibold text-zinc-200 whitespace-nowrap tabular-nums text-[11px] sm:text-xs">
+                              {srv.freeAssetTier}
+                            </span>
+                          </div>
+                        )}
+                        {srv.premiumAssetTier && (
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-zinc-400 shrink-0">Premium Costume</span>
+                            <span className="font-mono font-semibold text-white whitespace-nowrap tabular-nums text-[11px] sm:text-xs">
+                              {srv.premiumAssetTier}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="text-zinc-400 shrink-0">Premium Costume</span>
-                        <span className="font-mono font-semibold text-white whitespace-nowrap tabular-nums text-[11px] sm:text-xs">
-                          {srv.premiumAssetTier}
-                        </span>
-                      </div>
-                    </div>
+                    )}
                   </div>
 
                   {/* 4. Pricing Note */}

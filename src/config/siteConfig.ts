@@ -9,8 +9,8 @@ export interface MapServiceItem {
   title: string;
   category: string;
   fullRange: string;
-  freeAssetTier: string;
-  premiumAssetTier: string;
+  freeAssetTier?: string;
+  premiumAssetTier?: string;
   note: string;
   features: string[];
 }
@@ -96,9 +96,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       idx: "02",
       title: "Map Ekspedisi",
       category: "Layanan #02",
-      fullRange: "Rp2.500.000 – Rp5.000.000",
-      freeAssetTier: "Rp2.500.000 – Rp3.500.000",
-      premiumAssetTier: "Rp3.600.000 – Rp5.000.000",
+      fullRange: "Rp1.500.000 – Rp5.000.000",
+      freeAssetTier: "Rp1.500.000 – Rp2.500.000",
+      premiumAssetTier: "Rp2.600.000 – Rp5.000.000",
       note: "Harga menyesuaikan panjang rute, jumlah checkpoint, biome, dan cuaca dinamis.",
       features: [
         "Terrain Voxel Halus & Rute Pendakian Realistis",
@@ -112,8 +112,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       idx: "03",
       title: "Map Obstacle",
       category: "Layanan #03",
-      fullRange: "Rp1.500.000 – Rp4.500.000",
-      freeAssetTier: "Rp1.500.000 – Rp2.500.000",
+      fullRange: "Rp1.000.000 – Rp4.500.000",
+      freeAssetTier: "Rp1.000.000 – Rp2.500.000",
       premiumAssetTier: "Rp2.600.000 – Rp4.500.000",
       note: "Harga menyesuaikan jumlah rintangan, mekanik trap, timer leaderboards, dan tema visual.",
       features: [
@@ -128,9 +128,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       idx: "04",
       title: "Map Obby Tower",
       category: "Layanan #04",
-      fullRange: "Rp1.500.000 – Rp5.500.000",
+      fullRange: "Rp1.500.000 – Rp3.500.000",
       freeAssetTier: "Rp1.500.000 – Rp2.500.000",
-      premiumAssetTier: "Rp2.600.000 – Rp5.500.000",
+      premiumAssetTier: "Rp2.600.000 – Rp3.500.000",
       note: "Harga menyesuaikan tinggi tower (lantai/section), tema per section, dan system modifiers.",
       features: [
         "Vertical Stage Architecture Estetik",
@@ -146,7 +146,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       category: "Layanan #05",
       fullRange: "Rp3.500.000 – Rp7.500.000",
       freeAssetTier: "Rp3.500.000 – Rp4.500.000",
-      premiumAssetTier: "Rp4.600.000 – Rp7.500.000",
+      premiumAssetTier: "Rp4.600.000 – Rp6.000.000",
       note: "Harga menyesuaikan jumlah CP, layout, tema, dan system.",
       features: [
         "Desain Atmosfer Horor & Audio Spasial Mencekam",
@@ -160,9 +160,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       idx: "06",
       title: "Map Club",
       category: "Layanan #06",
-      fullRange: "Rp1.500.000 – Rp4.500.000",
+      fullRange: "Rp1.500.000 – Rp5.500.000",
       freeAssetTier: "Rp1.500.000 – Rp2.500.000",
-      premiumAssetTier: "Rp2.600.000 – Rp4.500.000",
+      premiumAssetTier: "Rp2.600.000 – Rp5.500.000",
       note: "Harga menyesuaikan jumlah CP, layout, tema, dan system.",
       features: [
         "Stage Lighting Dinamis, Laser & Strobo Beam",
@@ -176,9 +176,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       idx: "07",
       title: "Detailing Map",
       category: "Layanan #07",
-      fullRange: "Rp500.000 – Rp2.500.000",
-      freeAssetTier: "Rp500.000 – Rp1.200.000",
-      premiumAssetTier: "Rp1.300.000 – Rp2.500.000",
+      fullRange: "Rp400.000 – Rp1.000.000",
       note: "Harga menyesuaikan area yang perlu dipoles dan kerapatan props dekorasi.",
       features: [
         "Penataan Props Realistis & Foliage Detailing",
@@ -192,9 +190,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       idx: "08",
       title: "Optimize Map",
       category: "Layanan #08",
-      fullRange: "Rp350.000 – Rp1.500.000",
-      freeAssetTier: "Rp350.000 – Rp800.000",
-      premiumAssetTier: "Rp850.000 – Rp1.500.000",
+      fullRange: "Rp350.000 – Rp700.000",
       note: "Harga menyesuaikan jumlah parts awal dan target kenaikan FPS yang diinginkan.",
       features: [
         "Part Instancing & StreamingEnabled Setup",
@@ -226,7 +222,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     {
       id: "pf-petanahan",
       placeId: "125277132946497",
-      title: "Petanahan Expedition",
+      title: "Petanahan Expedition [ BETA ]",
       category: "Map Ekspedisi",
       description:
         "Eksplorasi alam liar pesisir dan tebing berbatu dengan mekanik pendakian realistis dan atmosfer pencahayaan sore hari yang memukau.",
@@ -234,11 +230,11 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         "https://www.roblox.com/id/games/125277132946497/Petanahan-Expedition",
       thumbnailUrl:
         "https://tr.rbxcdn.com/180DAY-125277132946497/512/512/Image/Png",
-      status: "private",
+      status: "published",
       stats: {
         online: 0,
-        visits: "0",
-        likePercent: 0,
+        visits: "Public",
+        likePercent: 90,
       },
     },
     {
@@ -316,13 +312,14 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   ],
 };
 
-const STORAGE_KEY = "joverse_site_config_v5";
+const STORAGE_KEY = "joverse_site_config_v6";
 
 export function getSiteConfig(): SiteConfig {
   try {
     localStorage.removeItem("joverse_site_config_v2");
     localStorage.removeItem("joverse_site_config_v3");
     localStorage.removeItem("joverse_site_config_v4");
+    localStorage.removeItem("joverse_site_config_v5");
 
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {

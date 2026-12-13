@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { UsageTracker } from "@/services/analytics/UsageTracker";
-import { GlobalStatsService } from "@/services/analytics/GlobalStatsService";
 import { AudioDecoder } from "@/services/audio/AudioDecoder";
 import { AudioExporter } from "@/services/audio/AudioExporter";
 import { AudioProcessor } from "@/services/audio/AudioProcessor";
@@ -601,11 +600,6 @@ export const Bypass: React.FC<BypassProps> = ({ onNotify }) => {
 
       const finalName = exportResult.fileName;
       UsageTracker.recordConversion(finalName, targetFormat, `${speedMultiplier}x`);
-      GlobalStatsService.trackToolUsage(
-        "bypass",
-        `Bypass Transcoded (${finalName}, ${speedMultiplier}x ${targetFormat})`,
-        user?.username
-      );
 
       const newRecord: TranscodeItem = {
         id: Date.now().toString(),

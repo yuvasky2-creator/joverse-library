@@ -10,7 +10,8 @@ interface MapDefinition {
 }
 
 // Map yang terdaftar resmi dari Joverse Studio:
-// Mount Naresta & Petanahan Expedition berstatus Private (masih dalam tahap development)
+// Mount Naresta berstatus Private (masih dalam tahap development)
+// Petanahan Expedition [ BETA ] berstatus Public
 // Nalluka Race, NAISE OBSTACLE, Everdusk Pines, dan Lakeside Hangout berstatus Public (sudah live)
 const REGISTERED_MAPS: MapDefinition[] = [
   {
@@ -27,7 +28,7 @@ const REGISTERED_MAPS: MapDefinition[] = [
     category: "Map Ekspedisi",
     defaultTitle: "Petanahan Expedition [ BETA ]",
     defaultDescription: "Eksplorasi alam liar pesisir dan tebing berbatu dengan mekanik pendakian realistis dan atmosfer pencahayaan sore hari.",
-    defaultStatus: "private",
+    defaultStatus: "published",
   },
   {
     id: "pf-nalluka",
@@ -71,7 +72,7 @@ const REGISTERED_MAPS: MapDefinition[] = [
   },
 ];
 
-const KNOWN_PRIVATE_MAPS = new Set(["109721889873488", "125277132946497"]);
+const KNOWN_PRIVATE_MAPS = new Set(["109721889873488"]);
 
 function formatCount(num: number): string {
   if (num >= 1_000_000) {
@@ -239,6 +240,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         "87870146202685": "199",
         "121211314613539": "24",
         "134517367608142": "1.2K",
+        "125277132946497": "Public",
       };
       const defaultLikesMap: Record<string, number> = {
         "130077577067224": 70,
@@ -246,6 +248,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         "87870146202685": 100,
         "121211314613539": 100,
         "134517367608142": 95,
+        "125277132946497": 90,
       };
 
       const visitsFormatted = rawVisits > 0 ? formatCount(rawVisits) : defaultVisitsMap[def.placeId] || "Showcase";

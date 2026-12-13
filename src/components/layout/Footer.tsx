@@ -80,15 +80,6 @@ export const Footer: React.FC<FooterProps> = ({ onRouteChange }) => {
                 <li>
                   <button
                     type="button"
-                    onClick={() => onRouteChange("stats")}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Stats Real-Time
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
                     onClick={() => onRouteChange("pricing")}
                     className="hover:text-white transition-colors cursor-pointer"
                   >

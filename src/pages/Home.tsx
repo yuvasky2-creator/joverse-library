@@ -2,7 +2,6 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   Zap,
   Sliders,
-  TrendingUp,
   Tag,
   LayoutGrid,
   ArrowRight,
@@ -70,13 +69,6 @@ export const Home: React.FC<HomeProps> = ({ onRouteChange }) => {
       desc: "Galeri foto hasil build map Roblox resolusi tinggi (1-20 foto per album) tanpa terpotong.",
       icon: <Images className="w-5 h-5 text-zinc-200" />,
       badge: "GALLERY",
-    },
-    {
-      id: "stats",
-      label: "Stats & Analytics",
-      desc: "Statistik penggunaan real-time: kunjungan unik, sesi aktif live, dan eksekusi tools aktual.",
-      icon: <TrendingUp className="w-5 h-5 text-zinc-200" />,
-      badge: "MONITOR",
     },
     {
       id: "pricing",
@@ -235,7 +227,7 @@ export const Home: React.FC<HomeProps> = ({ onRouteChange }) => {
             Jelajahi Fitur JOVERSE LIBRARY
           </h2>
           <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-md mx-auto">
-            Akses utilitas audio Roblox, showcase build, statistik live, hingga komisi map dalam satu ekosistem terpadu.
+            Akses utilitas audio Roblox, showcase build, portofolio map, hingga komisi map dalam satu ekosistem terpadu.
           </p>
         </div>
 

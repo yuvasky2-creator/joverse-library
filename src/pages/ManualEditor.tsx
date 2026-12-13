@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { WaveformCanvas } from "@/components/audio/WaveformCanvas";
 import { UsageTracker } from "@/services/analytics/UsageTracker";
-import { GlobalStatsService } from "@/services/analytics/GlobalStatsService";
 import { AudioDecoder } from "@/services/audio/AudioDecoder";
 import { AudioExporter } from "@/services/audio/AudioExporter";
 import { AudioProcessor } from "@/services/audio/AudioProcessor";
@@ -554,11 +553,6 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
       }
 
       UsageTracker.recordConversion(audioTitle, outputFormat, `${speed.toFixed(1)}x`);
-      GlobalStatsService.trackToolUsage(
-        "editor",
-        `Manual 9-Band EQ Exported (${audioTitle}, ${outputFormat})`,
-        user?.username
-      );
       setIsExporting(false);
       onNotify(`✅ Audio "${audioTitle}" berhasil diekspor! Siap didengarkan previewnya.`, "success");
     } catch (err: any) {

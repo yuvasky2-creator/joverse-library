@@ -86,8 +86,8 @@ export async function fetchRobloxPortfolio(forceRefresh = false): Promise<Realti
       description: "Eksplorasi alam liar pesisir dan tebing berbatu dengan mekanik pendakian realistis dan atmosfer pencahayaan sore hari.",
       robloxUrl: "https://www.roblox.com/id/games/125277132946497/Petanahan-Expedition",
       thumbnailUrl: "https://tr.rbxcdn.com/180DAY-125277132946497/512/512/Image/Png",
-      status: "private",
-      stats: { online: 0, visits: "Private", likePercent: 0 },
+      status: "published",
+      stats: { online: 0, visits: "Public", likePercent: 90 },
     },
     {
       id: "pf-nalluka",

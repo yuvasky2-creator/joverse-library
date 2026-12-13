@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState, useEffect, useCallback } from "react";
+import React, { Suspense, lazy, useState, useEffect, useCallback, useRef } from "react";
 import { AuthProvider } from "@/context/AuthContext";
 import { DiscordAuthModal } from "@/components/auth/DiscordAuthModal";
 import { Navbar } from "@/components/layout/Navbar";
@@ -10,11 +10,10 @@ import { Gallery } from "@/pages/Gallery";
 import { Pricing } from "@/pages/Pricing";
 import { Portfolio } from "@/pages/Portfolio";
 import { OwnerPortal } from "@/pages/OwnerPortal";
-import { UsageStatsSection } from "@/components/analytics/UsageStatsSection";
 import { Docs } from "@/pages/Docs";
 import { About } from "@/pages/About";
 import { ToastContainer, ToastMessage } from "@/components/ui/Toast";
-import { GlobalStatsService } from "@/services/analytics/GlobalStatsService";
+import { TabLoader3D } from "@/components/ui/TabLoader3D";
 
 const AmbientBackground = lazy(() => import("@/components/ui/AmbientBackground"));
 
@@ -23,12 +22,23 @@ const ROUTE_TO_HASH: Record<string, string> = {
   bypass: "#bypass",
   editor: "#editor",
   gallery: "#gallery",
-  stats: "#stats",
   pricing: "#pricing",
   portfolio: "#portofolio",
   admin: "#admin",
   about: "#about",
   docs: "#docs",
+};
+
+const ROUTE_LABELS: Record<string, string> = {
+  home: "Tampilan Awal",
+  bypass: "Bypass Transcoder",
+  editor: "Manual 9-Band EQ Editor",
+  gallery: "Showcase Gallery",
+  pricing: "Pricing & QRIS",
+  portfolio: "Portofolio Map",
+  admin: "Portal Owner & Admin",
+  about: "Tentang Joverse Studio",
+  docs: "Dokumentasi",
 };
 
 function resolveTargetRoute(): string {
@@ -42,7 +52,6 @@ function resolveTargetRoute(): string {
   if (target === "portfolio" || target === "portofolio") return "portfolio";
   if (target === "editor") return "editor";
   if (target === "bypass") return "bypass";
-  if (target === "stats" || target === "analytics") return "stats";
   if (target === "about") return "about";
   if (target === "docs") return "docs";
   return "home";
@@ -50,22 +59,62 @@ function resolveTargetRoute(): string {
 
 export const AppContent: React.FC = () => {
   const [currentRoute, setCurrentRoute] = useState<string>(() => resolveTargetRoute());
+  const [tabLoader, setTabLoader] = useState<{ visible: boolean; label: string }>({
+    visible: false,
+    label: "",
+  });
+  const loaderTimerRef = useRef<number | null>(null);
 
-  const navigateTo = useCallback((rawRoute: string) => {
-    const normalized = rawRoute === "analytics" ? "stats" : rawRoute;
-    setCurrentRoute(normalized);
+  const navigateTo = useCallback(
+    (rawRoute: string) => {
+      const normalized = rawRoute === "stats" || rawRoute === "analytics" ? "home" : rawRoute;
 
-    const targetHash = ROUTE_TO_HASH[normalized] ?? "";
-    if (window.location.hash !== targetHash) {
-      if (targetHash) {
-        window.history.replaceState(null, "", targetHash);
-      } else {
-        window.history.replaceState(null, "", window.location.pathname || "/");
+      const finishNavigation = () => {
+        setCurrentRoute(normalized);
+
+        const targetHash = ROUTE_TO_HASH[normalized] ?? "";
+        if (window.location.hash !== targetHash) {
+          if (targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          } else {
+            window.history.replaceState(null, "", window.location.pathname || "/");
+          }
+        }
+
+        const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+      };
+
+      const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (normalized === currentRoute || prefersReduced) {
+        finishNavigation();
+        return;
       }
-    }
 
-    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+      if (loaderTimerRef.current) {
+        window.clearTimeout(loaderTimerRef.current);
+      }
+
+      const label = ROUTE_LABELS[normalized] || "Halaman";
+      setTabLoader({ visible: true, label });
+
+      loaderTimerRef.current = window.setTimeout(() => {
+        finishNavigation();
+        loaderTimerRef.current = window.setTimeout(() => {
+          setTabLoader({ visible: false, label: "" });
+        }, 140);
+      }, 280);
+    },
+    [currentRoute]
+  );
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (loaderTimerRef.current) {
+        window.clearTimeout(loaderTimerRef.current);
+      }
+    };
   }, []);
 
   // Hash & browser history deep-link synchronization
@@ -78,30 +127,6 @@ export const AppContent: React.FC = () => {
     return () => {
       window.removeEventListener("hashchange", handleHashChange);
       window.removeEventListener("popstate", handleHashChange);
-    };
-  }, []);
-
-  // Global Real-Time Telemetry: session visit + active heartbeat every 25s (paused when hidden)
-  useEffect(() => {
-    GlobalStatsService.trackPageView();
-    GlobalStatsService.sendHeartbeat();
-
-    const hbTimer = setInterval(() => {
-      if (!document.hidden) {
-        GlobalStatsService.sendHeartbeat();
-      }
-    }, 25_000);
-
-    const onVisibility = () => {
-      if (!document.hidden) {
-        GlobalStatsService.sendHeartbeat();
-      }
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      clearInterval(hbTimer);
-      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
@@ -145,7 +170,7 @@ export const AppContent: React.FC = () => {
         </Suspense>
       )}
 
-      {/* Main Navigation (6 Official Tabs) */}
+      {/* Main Navigation (Organized Beranda / Tool / Commission Tabs) */}
       <Navbar
         currentRoute={currentRoute}
         onRouteChange={navigateTo}
@@ -153,14 +178,7 @@ export const AppContent: React.FC = () => {
 
       {/* Active Page View with lightweight GPU section transition */}
       <main key={currentRoute} className="flex-1 w-full section-transition">
-        {currentRoute === "home" && (
-          <div className="space-y-12">
-            <Home onRouteChange={navigateTo} />
-            <div className="wrap max-w-6xl pb-16">
-              <UsageStatsSection />
-            </div>
-          </div>
-        )}
+        {currentRoute === "home" && <Home onRouteChange={navigateTo} />}
 
         {/* 1. Bypass Audio Transcoder */}
         {currentRoute === "bypass" && (
@@ -177,19 +195,12 @@ export const AppContent: React.FC = () => {
           <Gallery onNotify={(msg, type) => addToast(type || "info", msg)} />
         )}
 
-        {/* 4. Stats (Real-Time Analytics) */}
-        {currentRoute === "stats" && (
-          <div className="wrap py-10 max-w-6xl">
-            <UsageStatsSection />
-          </div>
-        )}
-
-        {/* 5. Pricing (Roblox Map Creation + QRIS) */}
+        {/* 4. Pricing (Roblox Map Creation + QRIS) */}
         {currentRoute === "pricing" && (
           <Pricing onNotify={(msg, type) => addToast(type || "info", msg)} />
         )}
 
-        {/* 6. Portofolio Roblox Map */}
+        {/* 5. Portofolio Roblox Map */}
         {currentRoute === "portfolio" && (
           <Portfolio onNotify={(msg, type) => addToast(type || "info", msg)} />
         )}
@@ -206,6 +217,9 @@ export const AppContent: React.FC = () => {
 
       {/* Footer */}
       <Footer onRouteChange={navigateTo} />
+
+      {/* 3D Tab Loading Overlay */}
+      <TabLoader3D visible={tabLoader.visible} targetLabel={tabLoader.label} />
 
       {/* Auth Modal */}
       <DiscordAuthModal />

@@ -139,9 +139,24 @@ export const AmbientBackground: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none"
+      className="fixed inset-0 -z-10 pointer-events-none overflow-hidden select-none bg-[#050507]"
       aria-hidden="true"
     >
+      {/* Layer 0: Custom Global Artwork Background with dark studio readability scrim */}
+      <img
+        src="/images/web-bg.jpg"
+        alt=""
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-35"
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 25%, rgba(5,5,7,0.35) 0%, rgba(5,5,7,0.82) 70%, rgba(5,5,7,0.95) 100%)",
+        }}
+      />
+
       {/* Layer 1: Drifting Atmospheric Light Orbs (GPU translate3d only) */}
       <div className="ambient-orb ambient-orb-1" />
       <div className="ambient-orb ambient-orb-2" />

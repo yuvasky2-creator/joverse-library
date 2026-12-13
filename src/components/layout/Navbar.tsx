@@ -6,7 +6,6 @@ import {
   LogOut,
   Sliders,
   Zap,
-  TrendingUp,
   Tag,
   Lock,
   ExternalLink,
@@ -83,21 +82,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: "portfolio", label: "Portofolio", icon: <LayoutGrid className="w-3.5 h-3.5" /> },
   ];
 
-  const statsTab: NavItem = {
-    id: "stats",
-    label: "Stats",
-    icon: <TrendingUp className="w-3.5 h-3.5" />,
-  };
-
   const allTabs: NavItem[] = [
     homeTab,
     ...toolTabs,
     ...commissionTabs,
-    statsTab,
   ];
 
-  const isRouteActive = (id: string) =>
-    currentRoute === id || (id === "stats" && currentRoute === "analytics");
+  const isRouteActive = (id: string) => currentRoute === id;
 
   const handleTabKeyDown = (
     e: React.KeyboardEvent<HTMLButtonElement>,
@@ -309,11 +300,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
             <span className="w-px h-4 bg-white/10 mr-0.5" aria-hidden="true" />
             {commissionTabs.map((t, i) => renderNavBtn(t, 3 + i))}
-          </div>
-
-          {/* 4. STATS */}
-          <div className="flex items-center gap-1 px-2 py-1 rounded-xl bg-white/[0.03] border border-white/[0.08] shrink-0">
-            {renderNavBtn(statsTab, 6)}
           </div>
         </nav>
       </div>
