@@ -4,22 +4,29 @@ interface TabLoader3DProps {
   visible: boolean;
   targetLabel: string;
   mode?: "tab" | "entrance";
+  customMessage?: string;
 }
 
 /**
  * TabLoader3D
  * Overlay loading screen 3D ultra-smooth (hanya GPU transform & opacity)
- * saat berpindah tab maupun sesudah otentikasi / join Discord.
+ * saat verifikasi Discord, selesai autentikasi, maupun perpindahan tab.
  */
 export const TabLoader3D: React.FC<TabLoader3DProps> = ({
   visible,
   targetLabel,
   mode = "tab",
+  customMessage,
 }) => {
   if (!visible) return null;
 
   const isEntrance = mode === "entrance";
   const animMs = isEntrance ? 820 : 420;
+  const headingText =
+    customMessage ||
+    (isEntrance
+      ? "Verifikasi Berhasil! Menyiapkan Workspace..."
+      : `Membuka ${targetLabel}`);
 
   return (
     <div
@@ -130,7 +137,7 @@ export const TabLoader3D: React.FC<TabLoader3DProps> = ({
             JOVERSE STUDIO LIBRARY
           </div>
           <div className="text-sm sm:text-base font-extrabold text-white font-['Sora'] tracking-tight">
-            {isEntrance ? "Selamat Datang! Menyiapkan Workspace..." : `Membuka ${targetLabel}`}
+            {headingText}
           </div>
         </div>
 

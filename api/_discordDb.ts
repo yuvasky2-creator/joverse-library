@@ -67,14 +67,16 @@ export interface PermanentDatabase {
   };
 }
 
-export const DEFAULT_DISCORD_WEBHOOK_URL =
-  "https://discord.com/api/webhooks/1581381318783275079/yoy9cWyw-IJmGw5MWMg9-HPVO3Fkk-qzf1B2ZpiCXuyLQCzEByt_tUcCav_cyHMuT4Ww";
-
 export function getWebhookUrl(): string {
   return (
     process.env.DISCORD_COMMUNITY_WEBHOOK_URL?.trim() ||
-    DEFAULT_DISCORD_WEBHOOK_URL
+    process.env.DISCORD_WEBHOOK_URL?.trim() ||
+    ""
   );
+}
+
+export function isWebhookConfigured(): boolean {
+  return Boolean(getWebhookUrl());
 }
 
 const REDIS_KEY = "joverse:permanent_db:v3";
@@ -206,6 +208,7 @@ async function discoverStateMessageId(webhookUrl: string): Promise<string | unde
 async function loadFromDiscordSnapshot(
   webhookUrl: string
 ): Promise<{ db: PermanentDatabase; stateMessageId?: string } | null> {
+  if (!webhookUrl) return null;
   const msgId = await discoverStateMessageId(webhookUrl);
   if (!msgId) return null;
 
@@ -254,6 +257,7 @@ async function saveToDiscordSnapshot(
   db: PermanentDatabase,
   existingMsgId?: string
 ): Promise<string | undefined> {
+  if (!webhookUrl) return undefined;
   const jsonString = JSON.stringify(db);
   const blob = new Blob([jsonString], { type: "application/json" });
   const form = new FormData();
@@ -386,8 +390,10 @@ export async function postDiscordEmbed(payload: {
   color: number;
   fields: Array<{ name: string; value: string; inline?: boolean }>;
 }): Promise<{ delivered: boolean; messageId?: string }> {
+  const webhookUrl = getWebhookUrl();
+  if (!webhookUrl) return { delivered: false };
   try {
-    const res = await fetch(`${getWebhookUrl()}?wait=true`, {
+    const res = await fetch(`${webhookUrl}?wait=true`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -437,6 +443,13 @@ export async function uploadAlbumPhotosToDiscord(params: {
   delivered: boolean;
 }> {
   const webhookUrl = getWebhookUrl();
+  if (!webhookUrl) {
+    return {
+      discordMessageIds: [],
+      images: [],
+      delivered: false,
+    };
+  }
   const messageIds: string[] = [];
   const uploadedItems: GalleryImageItem[] = [];
   const chunks: Array<Array<{ url: string; caption?: string; origIdx: number }>> = [];

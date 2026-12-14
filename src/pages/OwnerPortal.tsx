@@ -36,7 +36,7 @@ interface OwnerPortalProps {
 }
 
 export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
-  const { user, openStaffLogin, updateStaffCredentials } = useAuth();
+  const { user, openStaffLogin } = useAuth();
   const [config, setConfig] = useState<SiteConfig>(getSiteConfig());
 
   // Active Admin Tabs
@@ -125,9 +125,8 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
     stats: { online: 0, visits: "0", likePercent: 95 },
   });
 
-  // Password Staf
-  const [newOwnerPass, setNewOwnerPass] = useState("");
-  const [newAdminPass, setNewAdminPass] = useState("");
+  // Password Staf dikelola melalui Environment Variables server
+  const [envNotice] = useState(true);
 
   // Feedbacks (disinkronkan permanen dari /api/community)
   const [feedbacks, setFeedbacks] = useState<UserFeedback[]>(() => {
@@ -223,16 +222,22 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
   };
 
   const handleDeleteAlbum = async (albumId: string) => {
-    setAlbums((prev) => prev.filter((a) => a.id !== albumId));
     try {
-      await fetch("/api/gallery", {
+      const res = await fetch("/api/gallery", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete_album", albumId }),
       });
-      onNotify?.("Showcase album berhasil dihapus dari galeri!", "success");
+      if (res.ok) {
+        setAlbums((prev) => prev.filter((a) => a.id !== albumId));
+        onNotify?.("Showcase album berhasil dihapus permanen dari galeri!", "success");
+      } else {
+        const err = await res.json().catch(() => ({}));
+        onNotify?.(err?.error || "Gagal menghapus album dari server.", "error");
+      }
     } catch {
-      onNotify?.("Album dihapus dari memori lokal.", "info");
+      onNotify?.("Koneksi gagal saat menghapus album.", "error");
     }
   };
 
@@ -293,6 +298,7 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
     try {
       await fetch("/api/community", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete_feedback", id }),
       });
@@ -946,52 +952,28 @@ export const OwnerPortal: React.FC<OwnerPortalProps> = ({ onNotify }) => {
           </div>
         )}
 
-        {/* 11. SECURITY & PASSWORDS */}
+        {/* 11. SECURITY & SERVER AUTH */}
         {activeTab === "security" && (
-          <div className="space-y-5 max-w-md">
+          <div className="space-y-4 max-w-xl">
             <h3 className="text-base font-bold text-white font-['Sora']">
-              Ganti Kredensial Password Staf
+              Keamanan Akun Staf &amp; Integrasi Server
             </h3>
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs text-zinc-300 block mb-1">Password Baru Owner (Joverse Studio):</label>
-                <input
-                  type="password"
-                  value={newOwnerPass}
-                  onChange={(e) => setNewOwnerPass(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-xs text-white"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-zinc-300 block mb-1">Password Baru Admin (Admin Joverse):</label>
-                <input
-                  type="password"
-                  value={newAdminPass}
-                  onChange={(e) => setNewAdminPass(e.target.value)}
-                  placeholder="Minimal 6 karakter"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-xs text-white"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const success = updateStaffCredentials(newOwnerPass, newAdminPass);
-                  if (success) {
-                    onNotify?.("Kredensial staf berhasil diperbarui!", "success");
-                    setNewOwnerPass("");
-                    setNewAdminPass("");
-                  } else {
-                    onNotify?.("Gagal memperbarui kredensial staf!", "error");
-                  }
-                }}
-                className="px-5 py-2.5 rounded-xl bg-white text-zinc-950 font-bold text-xs flex items-center gap-2 cursor-pointer hover:bg-zinc-200 transition-all"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 text-zinc-950" />
-                <span>Simpan Kredensial Baru</span>
-              </button>
+            <div className="p-4 rounded-xl bg-zinc-900 border border-white/10 space-y-2.5 text-xs text-zinc-300 leading-relaxed">
+              <p>
+                Untuk keamanan penuh agar kredensial tidak pernah bocor di repository GitHub publik maupun kode browser, username &amp; password Owner/Admin disimpan secara eksklusif di sisi server melalui <strong>Environment Variables Vercel</strong> dan diverifikasi menggunakan <strong>HttpOnly Signed Cookie</strong>.
+              </p>
+              <ul className="list-disc pl-4 space-y-1 text-zinc-400 font-mono text-[11px]">
+                <li>OWNER_USERNAME &amp; OWNER_PASSWORD</li>
+                <li>ADMIN_USERNAME &amp; ADMIN_PASSWORD</li>
+                <li>AUTH_SESSION_SECRET (kunci penanda tangan sesi)</li>
+                <li>DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET &amp; DISCORD_GUILD_ID</li>
+                <li>DISCORD_COMMUNITY_WEBHOOK_URL (penyimpanan &amp; log permanen)</li>
+              </ul>
+              {envNotice && (
+                <p className="text-[11px] text-emerald-400 font-mono pt-1">
+                  Ubah nilai di Vercel Project Settings &rarr; Environment Variables lalu redeploy untuk mengganti password atau webhook secara instan.
+                </p>
+              )}
             </div>
           </div>
         )}

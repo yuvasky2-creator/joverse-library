@@ -1241,7 +1241,10 @@ export const ManualEditor: React.FC<ManualEditorProps> = ({ onNotify }) => {
                     Audio Hasil Edit Siap!{" "}
                     {lastExportedSize > 0 && (
                       <span className="text-emerald-400 font-mono">
-                        ({(lastExportedSize / (1024 * 1024)).toFixed(2)} MB)
+                        {audioFile
+                          ? `${(audioFile.size / (1024 * 1024)).toFixed(2)} MB → `
+                          : ""}
+                        {(lastExportedSize / (1024 * 1024)).toFixed(2)} MB
                       </span>
                     )}
                   </span>

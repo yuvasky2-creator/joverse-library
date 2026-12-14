@@ -1235,7 +1235,10 @@ sound:Play()`;
                     Hasil Siap!{" "}
                     {lastExportedSize > 0 && (
                       <span className="text-emerald-400 font-mono">
-                        ({(lastExportedSize / (1024 * 1024)).toFixed(2)} MB)
+                        {selectedFile
+                          ? `${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB → `
+                          : ""}
+                        {(lastExportedSize / (1024 * 1024)).toFixed(2)} MB
                       </span>
                     )}
                   </span>

@@ -863,6 +863,32 @@ details[open] summary::after {
   animation: chipFloatZ 4.2s ease-in-out infinite;
 }
 
+/* Smooth GPU Modal & Interactive Micro-Animations */
+@keyframes modalOverlayFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes modalCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-modalOverlayIn {
+  animation: modalOverlayFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modalCardIn {
+  animation: modalCardEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .section-transition,
   .hero-eq-bar,
@@ -873,6 +899,8 @@ details[open] summary::after {
   .orbit-ring-1,
   .orbit-ring-2,
   .chip-float-3d,
+  .animate-modalOverlayIn,
+  .animate-modalCardIn,
   .animate-pulse,
   .animate-spin {
     animation: none !important;

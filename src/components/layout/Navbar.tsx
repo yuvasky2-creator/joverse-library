@@ -31,7 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentRoute,
   onRouteChange,
 }) => {
-  const { user, openStaffLogin, logout } = useAuth();
+  const { user, discordSession, logoutDiscord, openStaffLogin, logout } = useAuth();
   const config = getSiteConfig();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
@@ -223,6 +223,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="p-1.5 rounded text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : discordSession.authenticated && discordSession.isMember && discordSession.user ? (
+            <div className="flex items-center gap-2 p-1 pr-2 rounded-xl bg-[#5865F2]/10 border border-[#5865F2]/30">
+              <img
+                src={discordSession.user.avatarUrl || "/joverse-library-logo.png"}
+                alt={discordSession.user.username}
+                width={26}
+                height={26}
+                className="w-6 h-6 rounded-full object-cover border border-white/20"
+              />
+              <span className="hidden sm:inline text-[11px] font-mono font-semibold text-zinc-200 max-w-[110px] truncate">
+                @{discordSession.user.username}
+              </span>
+              <button
+                type="button"
+                onClick={logoutDiscord}
+                title="Putuskan sesi Discord"
+                className="p-1 rounded text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3 h-3" />
               </button>
             </div>
           ) : null}

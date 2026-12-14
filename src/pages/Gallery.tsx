@@ -112,6 +112,8 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
   const [uploadedImages, setUploadedImages] = useState<{ url: string; caption?: string }[]>([]);
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [uploadError, setUploadError] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Fetch albums & real-time polling every 5s (sinkron 100% dari Discord Webhook backend)
@@ -260,6 +262,7 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
     try {
       const res = await fetch("/api/gallery", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "delete_photo",
@@ -297,6 +300,7 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
     try {
       const res = await fetch("/api/gallery", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "delete_album",
@@ -318,10 +322,23 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
     }
   };
 
-  // Handle File Selection (1-20 Images) with automatic canvas compression
+  // Handle File Selection (1-20 Images) with strict format/size validation & compression
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
-    const files = Array.from(e.target.files);
+    setUploadError("");
+    const rawFiles = Array.from(e.target.files);
+    const allowedTypes = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
+    const validFiles = rawFiles.filter(
+      (f) => allowedTypes.has(f.type.toLowerCase()) && f.size <= 15 * 1024 * 1024
+    );
+
+    if (validFiles.length < rawFiles.length) {
+      onNotify?.(
+        "Sebagian file dilewati: hanya format JPG, PNG, WEBP maksimal 15MB yang didukung.",
+        "info"
+      );
+    }
+    if (validFiles.length === 0) return;
 
     const remainingSlots = 20 - uploadedImages.length;
     if (remainingSlots <= 0) {
@@ -329,7 +346,7 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
       return;
     }
 
-    const filesToProcess = files.slice(0, remainingSlots);
+    const filesToProcess = validFiles.slice(0, remainingSlots);
     const totalCount = uploadedImages.length + filesToProcess.length;
     const maxDim = totalCount > 10 ? 860 : 1080;
     const quality = totalCount > 10 ? 0.62 : 0.72;
@@ -339,7 +356,6 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
       const compressedList = await Promise.all(
         filesToProcess.map(async (file) => {
           const compressed = await compressImageToDataUrl(file, maxDim, quality);
-          // Ambil nama file tanpa ekstensi untuk dijadikan judul default yang rapi
           const defaultName = file.name
             .replace(/\.[^/.]+$/, "")
             .replace(/[_-]/g, " ")
@@ -365,61 +381,36 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
     }
   };
 
-  // Submit Album Baru
+  // Submit Album Baru secara nyata ke Discord Webhook Backend
   const handleCreateAlbum = async (e: React.FormEvent) => {
     e.preventDefault();
+    setUploadError("");
 
     if (!newTitle.trim()) {
-      onNotify?.("Harap isi judul showcase album!", "error");
+      setUploadError("Harap isi judul showcase album terlebih dahulu.");
       return;
     }
 
     if (uploadedImages.length === 0) {
-      onNotify?.("Harap pilih minimal 1 foto showcase (maksimal 20 foto)!", "error");
+      setUploadError("Harap pilih minimal 1 foto showcase (maksimal 20 foto).");
       return;
     }
 
     setIsSubmitting(true);
+    setUploadProgress(25);
 
     const authorName = user?.username
       ? `${user.username} (${user.role === "owner" ? "Owner" : "Admin"})`
       : "Joverse Studio (Owner)";
 
-    const localNewAlbum: GalleryAlbum = {
-      id: `alb-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      title: newTitle.trim(),
-      category: newCategory,
-      description: newDescription.trim() || "Showcase dokumentasi build map Roblox oleh Joverse Studio.",
-      author: authorName,
-      date: new Date().toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-      likesCount: 1,
-      likedUserIds: [authorName],
-      images: uploadedImages.map((img, idx) => ({
-        id: `img-${Date.now()}-${idx}`,
-        url: img.url,
-        caption: img.caption || "",
-      })),
-    };
+    const progressTimer = window.setInterval(() => {
+      setUploadProgress((p) => (p < 88 ? p + 9 : p));
+    }, 350);
 
-    // 1. Optimistic Local Update: langsung tampil di web seketika!
-    setAlbums((prev) => {
-      const updated = [localNewAlbum, ...prev];
-      try {
-        localStorage.setItem(LOCAL_STORAGE_GALLERY_KEY, JSON.stringify(updated));
-      } catch {
-        // quota limit
-      }
-      return updated;
-    });
-
-    // Kirim ke Backend Discord Webhook & Permanent Snapshot agar langsung terlihat semua pengguna
     try {
       const res = await fetch("/api/gallery", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "create_album",
@@ -431,38 +422,50 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
         }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.albums)) {
-          setAlbums(data.albums);
-          try {
-            localStorage.setItem(LOCAL_STORAGE_GALLERY_KEY, JSON.stringify(data.albums));
-          } catch {}
-        } else if (data.album) {
-          setAlbums((prev) => [data.album, ...prev.filter((a) => a.id !== localNewAlbum.id)]);
-        }
-        onNotify?.(
-          data.webhookDelivered
-            ? "Showcase berhasil diupload permanen ke Discord Webhook & Galeri Web!"
-            : "Showcase album berhasil dipublikasikan ke Galeri Web!",
-          "success"
-        );
-      } else {
-        const errData = await res.json().catch(() => ({}));
-        onNotify?.(
-          errData?.error || "Gagal menyimpan album ke server (periksa ukuran foto).",
-          "error"
-        );
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        const msg =
+          data?.error ||
+          `Upload gagal (HTTP ${res.status}). Pastikan Anda login staf & webhook terkonfigurasi.`;
+        setUploadError(msg);
+        onNotify?.(msg, "error");
+        return;
       }
-    } catch (err: any) {
-      console.warn("Serverless upload warning:", err);
-      onNotify?.("Koneksi upload galeri terganggu. Coba ulangi.", "error");
-    } finally {
-      setIsSubmitting(false);
+
+      setUploadProgress(100);
+      if (Array.isArray(data.albums)) {
+        setAlbums(data.albums);
+        try {
+          localStorage.setItem(LOCAL_STORAGE_GALLERY_KEY, JSON.stringify(data.albums));
+        } catch {}
+      } else if (data.album) {
+        setAlbums((prev) => {
+          const updated = [data.album, ...prev];
+          try {
+            localStorage.setItem(LOCAL_STORAGE_GALLERY_KEY, JSON.stringify(updated));
+          } catch {}
+          return updated;
+        });
+      }
+
+      onNotify?.(
+        "Showcase berhasil diupload permanen ke Discord Webhook & langsung tampil untuk semua pengguna!",
+        "success"
+      );
       setIsUploadModalOpen(false);
       setNewTitle("");
       setNewDescription("");
       setUploadedImages([]);
+      setUploadError("");
+    } catch {
+      const msg = "Koneksi ke server galeri terputus saat upload. Silakan coba lagi.";
+      setUploadError(msg);
+      onNotify?.(msg, "error");
+    } finally {
+      window.clearInterval(progressTimer);
+      setIsSubmitting(false);
+      setUploadProgress(0);
     }
   };
 
@@ -1075,6 +1078,26 @@ export const Gallery: React.FC<GalleryProps> = ({ onNotify }) => {
                         </button>
                       </div>
                     ))}
+                  </div>
+                </div>
+              )}
+              {uploadError && (
+                <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 leading-relaxed">
+                  {uploadError}
+                </div>
+              )}
+
+              {isSubmitting && (
+                <div className="space-y-1.5 p-3 rounded-xl bg-white/[0.04] border border-white/10">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-zinc-300">
+                    <span>Mengirim gambar ke Discord Webhook...</span>
+                    <span>{uploadProgress}%</span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
                   </div>
                 </div>
               )}

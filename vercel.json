@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/auth/discord",
+      "destination": "/api/auth-discord"
+    },
+    {
+      "source": "/api/auth/staff",
+      "destination": "/api/auth-staff"
+    },
+    {
       "source": "/api/roblox/game-info",
       "destination": "/api/roblox"
     },
@@ -11,6 +19,34 @@
     {
       "source": "/:path*",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ]
 }

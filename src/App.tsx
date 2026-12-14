@@ -59,7 +59,7 @@ function resolveTargetRoute(): string {
 }
 
 export const AppContent: React.FC = () => {
-  const { justEnteredTransition } = useAuth();
+  const { justEnteredTransition, isCheckingAuth } = useAuth();
   const [currentRoute, setCurrentRoute] = useState<string>(() => resolveTargetRoute());
   const [tabLoader, setTabLoader] = useState<{ visible: boolean; label: string }>({
     visible: false,
@@ -221,11 +221,16 @@ export const AppContent: React.FC = () => {
         <Footer onRouteChange={navigateTo} />
       </div>
 
-      {/* 3D Entrance / Tab Loading Overlay */}
+      {/* 3D Entrance / Auth Verification / Tab Loading Overlay */}
       <TabLoader3D
-        visible={justEnteredTransition || tabLoader.visible}
+        visible={isCheckingAuth || justEnteredTransition || tabLoader.visible}
         targetLabel={tabLoader.label}
-        mode={justEnteredTransition ? "entrance" : "tab"}
+        mode={isCheckingAuth || justEnteredTransition ? "entrance" : "tab"}
+        customMessage={
+          isCheckingAuth
+            ? "Memverifikasi Keanggotaan Discord..."
+            : undefined
+        }
       />
 
       {/* Initial Discord Community Join Gate */}

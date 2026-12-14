@@ -63,12 +63,3 @@ export interface ExportResult {
 }
 
 export type ProcessingState = 'idle' | 'decoding' | 'processing' | 'encoding' | 'completed' | 'error';
-
-export interface RobloxPreset {
-  id: string;
-  name: string;
-  description: string;
-  settings: Partial<ProcessingSettings>;
-  exportSettings: Partial<ExportSettings>;
-  tag: 'SFX' | 'BGM' | 'Voice' | 'Ambience';
-}

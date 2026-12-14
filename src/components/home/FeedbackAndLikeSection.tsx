@@ -143,6 +143,7 @@ export const FeedbackAndLikeSection: React.FC = () => {
     try {
       const res = await fetch(`/api/community?_t=${Date.now()}`, {
         cache: "no-store",
+        credentials: "same-origin",
       });
       if (res.ok) {
         const data = await res.json();
@@ -184,6 +185,7 @@ export const FeedbackAndLikeSection: React.FC = () => {
     try {
       const res = await fetch("/api/community", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "toggle_like",
@@ -247,6 +249,7 @@ export const FeedbackAndLikeSection: React.FC = () => {
     try {
       const res = await fetch("/api/community", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "add_feedback",
