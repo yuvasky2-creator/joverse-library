@@ -1,5 +1,6 @@
 import React, { useEffect, useSyncExternalStore } from "react";
 import { SITE } from "../../shared/content";
+import { transition } from "./motion";
 
 /** Link lama memakai hash (#pricing). Arahkan ke halaman baru. */
 const OLD_HASHES: Record<string, string> = {
@@ -44,12 +45,20 @@ export function usePath(): string {
 }
 
 export function navigate(to: string) {
-  history.pushState(null, "", to);
-  emit();
   const id = to.split("#")[1];
-  if (!id) window.scrollTo({ top: 0, behavior: "instant" });
+  const samePage = to.split(/[#?]/)[0] === location.pathname;
+  history.pushState(null, "", to);
+  if (samePage) {
+    if (id) document.getElementById(id)?.scrollIntoView();
+    else window.scrollTo({ top: 0 });
+    return;
+  }
+  transition(() => {
+    emit();
+    if (!id) window.scrollTo({ top: 0, behavior: "instant" });
+  });
   // Tunggu halaman tujuan dirender sebelum menggulir ke bagiannya.
-  else setTimeout(() => document.getElementById(id)?.scrollIntoView(), 60);
+  if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "instant" }), 80);
 }
 
 export const Link: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> = ({

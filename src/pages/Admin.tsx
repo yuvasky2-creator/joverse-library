@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { ALBUM_CATEGORIES, MAP_CATEGORIES } from "../../shared/content";
 import type { PublicAlbum, PublicReview, Service, StudioMap } from "../../shared/content";
-import { useAlbums } from "@/components/Albums";
+import { useAlbums } from "@/lib/photos";
 import { LoadError } from "@/components/Layout";
 import { Stars } from "@/components/Reviews";
 import { useToast } from "@/components/Toast";
@@ -64,7 +64,7 @@ const DeleteButton: React.FC<{ what: string; disabled: boolean; onConfirm: () =>
     type="button"
     disabled={disabled}
     aria-label={`Hapus ${what}`}
-    className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-mid hover:bg-red/15 hover:text-red disabled:opacity-50"
+    className="grid h-11 w-11 shrink-0 place-items-center rounded-[3px] text-mid hover:bg-red/15 hover:text-red disabled:opacity-50"
     onClick={() => window.confirm(`Hapus ${what}? Tindakan ini tidak bisa dibatalkan.`) && onConfirm()}
   >
     <Trash2 className="h-5 w-5" />
@@ -247,7 +247,7 @@ const GalleryTab: React.FC = () => {
         <ul className="border-t border-line">
           {albums.map((a) => (
             <li key={a.id} className="flex items-center gap-4 border-b border-line py-3">
-              <img src={a.images[0]?.url} alt="" className="h-14 w-20 rounded-lg bg-raised object-cover" />
+              <img src={a.images[0]?.url} alt="" className="h-14 w-20 rounded-[3px] bg-raised object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{a.title}</p>
                 <p className="text-sm text-mid">
@@ -378,7 +378,7 @@ const Admin: React.FC = () => {
           Keluar
         </button>
       </div>
-      <div role="group" aria-label="Bagian" className="my-10 flex flex-wrap gap-2">
+      <div role="group" aria-label="Bagian" className="my-10 flex flex-wrap gap-x-7 gap-y-1">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map((name) => (
           <button key={name} type="button" className="chip" aria-pressed={tab === name} onClick={() => setTab(name)}>
             {name}

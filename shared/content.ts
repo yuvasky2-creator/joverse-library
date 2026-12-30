@@ -40,7 +40,8 @@ export interface StudioMap {
 /** StudioMap ditambah data langsung dari Roblox. null = Roblox tidak memberi data. */
 export interface LiveMap extends StudioMap {
   url: string;
-  image: string | null;
+  /** Screenshot asli dari halaman game Roblox. Yang pertama jadi gambar utama. */
+  images: string[];
   playing: number | null;
   visits: number | null;
   likePercent: number | null;

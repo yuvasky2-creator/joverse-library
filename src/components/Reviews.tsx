@@ -61,13 +61,13 @@ const ReviewForm: React.FC<{ onSent: (reviews: PublicReview[]) => void }> = ({ o
   };
 
   return (
-    <form onSubmit={submit} className="space-y-5 rounded-2xl border border-line bg-surface p-5 md:p-7">
+    <form onSubmit={submit} className="space-y-5 bg-surface p-6 md:p-8">
       <h3 className="text-xl tracking-tight">Tulis ulasan</h3>
       <fieldset>
         <legend className="label">Nilai</legend>
         <div className="-ml-2 flex">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-green">
+            <label key={n} className="grid h-11 w-11 cursor-pointer place-items-center rounded-[3px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-green">
               <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
               <span className="sr-only">{n} bintang</span>
               <Star aria-hidden="true" className={`h-7 w-7 ${n <= rating ? "fill-text text-text" : "text-white/30"}`} />
@@ -135,7 +135,7 @@ export const Reviews: React.FC = () => {
             ) : data && reviews.length === 0 ? (
               <p className="text-lg text-mid">Belum ada ulasan. Pernah order di sini? Ceritakan hasilnya.</p>
             ) : (
-              <ul>
+              <ul className="border-b border-line">
                 {(all ? reviews : reviews.slice(0, 4)).map((r) => (
                   <li key={r.id} className="border-t border-line py-6">
                     <Stars value={r.rating} />

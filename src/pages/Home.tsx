@@ -1,17 +1,22 @@
 import React from "react";
 import { ArrowRight, Plus } from "lucide-react";
-import type { LiveMap } from "../../shared/content";
-import hero from "@/assets/hero.webp";
-import heroMobile from "@/assets/hero-mobile.webp";
-import { AlbumGrid, useAlbums } from "@/components/Albums";
+import { Hero } from "@/components/Hero";
 import { LoadError } from "@/components/Layout";
-import { MapCard, MapSkeleton } from "@/components/MapCard";
-import { OrderLink } from "@/components/OrderLink";
+import { ProjectRow, ProjectSkeleton } from "@/components/Project";
 import { Reviews } from "@/components/Reviews";
-import { useData } from "@/lib/api";
+import { InkText } from "@/components/SplitText";
 import { compact, lowestPrice, priceRange, rupiah } from "@/lib/format";
+import { toPhotos, useAlbums, useMaps } from "@/lib/photos";
+import { renderFor } from "@/lib/renders";
 import { Link, usePageMeta } from "@/lib/router";
 import { useServices } from "@/lib/services";
+
+const CAPABILITIES = [
+  ["Terrain dan environment", "Pegunungan, danau, hutan, sampai arena, dengan rute dan layout yang enak dijelajahi."],
+  ["Lighting dan atmosfer", "Pencahayaan, kabut, cuaca, dan suara yang membentuk suasana setiap area."],
+  ["Sistem gameplay", "Checkpoint, leaderboard, stamina, trap, musik, dan UI yang siap dipakai pemain."],
+  ["Optimasi", "Part, mesh, dan script dirapikan supaya map tetap ringan di HP dan PC low-end."],
+];
 
 const STEPS = [
   ["Buka ticket", "Masuk ke Discord Joverse Studio dan buka ticket order."],
@@ -23,7 +28,7 @@ const STEPS = [
 const FAQ = [
   [
     "Bagaimana cara order map?",
-    "Buka ticket di Discord Joverse Studio. Tombol order di halaman pricelist otomatis menyalin format pesannya, jadi tinggal ditempel dan diisi.",
+    "Isi formulir order di halaman ini, salin pesannya, lalu tempel di ticket Discord Joverse Studio. Pembahasan harga dan konsep dilanjutkan di ticket.",
   ],
   [
     "Kenapa harganya berupa rentang?",
@@ -39,146 +44,171 @@ const FAQ = [
   ],
 ];
 
-const Hero: React.FC<{ maps: LiveMap[] | undefined }> = ({ maps }) => {
-  const live = maps?.filter((m) => m.status === "published") ?? [];
-  const visits = live.reduce((sum, m) => sum + (m.visits ?? 0), 0);
-  return (
-    <section className="relative isolate overflow-hidden">
-      <picture>
-        <source media="(max-width: 700px)" srcSet={heroMobile} />
-        <img src={hero} alt="" fetchPriority="high" className="hero-art absolute inset-0 -z-20 h-full w-full object-cover" />
-      </picture>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-bg via-bg/65 to-bg/20 md:bg-[linear-gradient(to_top,#09090b,rgba(9,9,11,0.5)_45%,rgba(9,9,11,0.25))]" />
-      <div className="wrap flex min-h-[min(46rem,calc(100svh-4.5rem))] flex-col justify-end pb-12 pt-40 md:pb-16">
-        <h1 className="h1 max-w-[15ch]">Map Roblox yang bikin pemain betah.</h1>
-        <p className="mt-5 max-w-[46ch] text-lg text-text/85">
-          Joverse Studio membangun map ekspedisi, obstacle, hangout, horor, sampai club. Lihat hasilnya, cek harganya,
-          lalu order lewat Discord.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/portofolio" className="btn btn-main">
-            Lihat portofolio
-          </Link>
-          <Link href="/pricelist" className="btn btn-line">
-            Cek pricelist
-          </Link>
-        </div>
-        {/* Tinggi dipesan dari awal supaya halaman tidak bergeser saat data Roblox datang. */}
-        <p className="mt-8 min-h-[1.5rem] text-[0.95rem] text-text/80">
-          {visits > 0 && (
-            <>
-              <strong className="tabular-nums">{live.length} map</strong> sudah rilis di Roblox dengan total{" "}
-              <strong className="tabular-nums">{compact(visits)} kunjungan</strong>.
-            </>
-          )}
-        </p>
-      </div>
-    </section>
-  );
-};
-
 export const Home: React.FC = () => {
   usePageMeta(
     "Joverse Studio | Jasa Pembuatan Map Roblox",
     "Portofolio, galeri, dan pricelist jasa pembuatan map Roblox oleh Joverse Studio: ekspedisi, obstacle, obby tower, hangout, horor, dan club."
   );
-  const { data, error, reload } = useData<{ maps: LiveMap[] }>("/api/roblox");
-  const { data: gallery, setData: setGallery } = useAlbums();
+  const { data, error, reload } = useMaps();
+  const { data: gallery } = useAlbums();
   const services = useServices();
-
-  const featured = [...(data?.maps ?? [])]
-    .filter((m) => m.status === "published")
-    .sort((a, b) => (b.visits ?? 0) - (a.visits ?? 0))
-    .slice(0, 3);
-  const albums = gallery?.albums ?? [];
+  const maps = data?.maps ?? [];
+  const live = maps.filter((m) => m.status === "published");
+  const visits = live.reduce((sum, m) => sum + (m.visits ?? 0), 0);
+  const featured = [...live].sort((a, b) => (b.visits ?? 0) - (a.visits ?? 0)).slice(0, 3);
+  // Satu foto per judul, didahulukan yang belum tampil di bagian map terpopuler.
+  const photos = toPhotos(gallery?.albums ?? [], maps)
+    .filter((p, i, all) => all.findIndex((x) => x.title === p.title) === i)
+    .sort((a, b) => Number(featured.some((m) => m.title === a.title)) - Number(featured.some((m) => m.title === b.title)))
+    .slice(0, 8);
   const lowest = lowestPrice(services);
+  const builds = services.filter((s) => s.kind === "build");
+  const polish = services.filter((s) => s.kind === "polish");
 
   return (
     <>
-      <Hero maps={data?.maps} />
+      <Hero services={services} />
 
-      <section className="section">
+      <section id="tentang" className="section">
         <div className="wrap">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h2 className="sr-only">Tentang Joverse Studio</h2>
+          <InkText className="max-w-[22em] font-display text-[clamp(1.7rem,3.9vw,3.6rem)] font-semibold leading-[1.14] tracking-[-0.035em]">
+            Joverse Studio adalah studio pembuatan map dan aset Roblox. Kami mengerjakan map dari terrain kosong sampai siap dimainkan, dan memoles map yang sudah ada.
+          </InkText>
+          <div className="mt-16 grid gap-x-16 gap-y-12 lg:mt-24 lg:grid-cols-[1fr_1.45fr]">
+            <dl className="rise flex gap-12 lg:flex-col lg:gap-10">
+              <div className="flex flex-col-reverse">
+                <dt className="mt-1 text-mid">map sudah rilis di Roblox</dt>
+                <dd className="font-display text-6xl font-semibold tabular-nums tracking-[-0.05em] lg:text-8xl">
+                  {live.length || "–"}
+                </dd>
+              </div>
+              <div className="flex flex-col-reverse">
+                <dt className="mt-1 text-mid">total kunjungan pemain</dt>
+                <dd className="whitespace-nowrap font-display text-6xl font-semibold tabular-nums tracking-[-0.05em] lg:text-8xl">
+                  {visits ? compact(visits) : "–"}
+                </dd>
+              </div>
+            </dl>
+            <ul>
+              {CAPABILITIES.map(([title, text]) => (
+                <li key={title} className="rise grid gap-x-10 gap-y-2 border-t border-line py-7 last:border-b md:grid-cols-2">
+                  <h3 className="text-xl tracking-tight lg:text-2xl">{title}</h3>
+                  <p className="leading-relaxed text-mid">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="section border-t border-line">
+        <div className="wrap">
+          <div className="rise mb-14 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 lg:mb-20">
             <h2 className="h2">Paling banyak dikunjungi</h2>
             <Link href="/portofolio" className="link">
               Semua map <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-10">
-            {error && !data ? (
-              <LoadError message={error} onRetry={reload} />
-            ) : (
-              <div className="grid gap-x-8 gap-y-12 lg:grid-cols-[1.75fr_1fr]">
-                {data ? featured[0] && <MapCard map={featured[0]} large /> : <MapSkeleton />}
-                <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-1">
-                  {data ? featured.slice(1).map((m) => <MapCard key={m.id} map={m} />) : [1, 2].map((n) => <MapSkeleton key={n} />)}
-                </div>
-              </div>
-            )}
-          </div>
+          {error && !data ? (
+            <LoadError message={error} onRetry={reload} />
+          ) : (
+            <div className="space-y-20 lg:space-y-32">
+              {data ? featured.map((m, i) => <ProjectRow key={m.id} map={m} flip={i % 2 === 1} />) : <ProjectSkeleton />}
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="section border-t border-line bg-surface">
-        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
-          <div>
-            <h2 className="h2">
-              Mulai dari {Number.isFinite(lowest) ? rupiah(lowest) : "harga sesuai brief"}
-            </h2>
-            <p className="mt-4 max-w-[42ch] text-lg text-mid">
-              Bikin map dari nol, poles detail, atau optimasi map yang sudah ada.
-            </p>
-            <Link href="/pricelist" className="btn btn-main mt-8">
-              Buka pricelist lengkap
+      {photos.length > 2 && (
+        <section className="overflow-hidden border-t border-line py-[clamp(5rem,9vw,8rem)]">
+          <div className="wrap rise mb-12 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+            <h2 className="h2">Dari dalam map</h2>
+            <Link href="/galeri" className="link">
+              Buka galeri <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <ul>
-            {services.map((s) => {
-              const from = priceRange(s.fullRange)?.[0];
-              return (
-                <li key={s.id} className="border-t border-line last:border-b">
-                  <Link href={`/pricelist#${s.id}`} className="flex min-h-[3.5rem] items-center justify-between gap-4 py-2 transition-colors hover:text-green">
-                    <span className="font-display font-semibold">{s.title}</span>
-                    <span className="whitespace-nowrap text-[0.95rem] tabular-nums text-mid">
-                      {from ? `dari ${rupiah(from)}` : s.fullRange}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {albums.length > 0 && (
-        <section className="section border-t border-line">
-          <div className="wrap">
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-              <h2 className="h2">Dari dalam map</h2>
-              <Link href="/galeri" className="link">
-                Semua album <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+          <div className="slide">
+            <div className="rail flex gap-4 px-[4vw] lg:gap-6" tabIndex={0} role="group" aria-label="Cuplikan galeri, geser untuk melihat">
+              {photos.map((p, i) => (
+                <img
+                  key={p.id}
+                  src={p.url}
+                  alt={`${p.title}, ${p.category}`}
+                  loading="lazy"
+                  decoding="async"
+                  width={768}
+                  height={432}
+                  className={`aspect-video h-auto shrink-0 snap-center rounded-[3px] bg-surface object-cover ${
+                    i % 2 ? "mt-12 w-[68vw] lg:mt-24 lg:w-[30vw]" : "w-[80vw] self-start lg:w-[42vw]"
+                  }`}
+                />
+              ))}
             </div>
-            <AlbumGrid
-              albums={albums.slice(0, 3)}
-              onChange={(next) => setGallery({ albums: albums.map((a) => (a.id === next.id ? next : a)) })}
-            />
           </div>
         </section>
       )}
 
       <section className="section border-t border-line">
         <div className="wrap">
-          <h2 className="h2">Cara order</h2>
-          <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rise grid gap-x-16 gap-y-6 lg:grid-cols-[1.45fr_1fr] lg:items-end">
+            <h2 className="h2">Mulai dari {Number.isFinite(lowest) ? rupiah(lowest) : "harga sesuai brief"}</h2>
+            <div>
+              <p className="max-w-[44ch] text-lg leading-relaxed text-mid">
+                Bikin map dari nol, poles detail, atau optimasi map yang sudah ada.
+              </p>
+              <Link href="/pricelist" className="link mt-2">
+                Pricelist lengkap <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+          <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 lg:mt-16 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-16">
+            {builds.map((s) => {
+              const from = priceRange(s.fullRange)?.[0];
+              return (
+                <li key={s.id} className="rise">
+                  <Link href={`/pricelist#${s.id}`} className="group block">
+                    <img
+                      src={renderFor(s.title)}
+                      alt=""
+                      width={1100}
+                      height={900}
+                      loading="lazy"
+                      className="w-full transition-transform duration-700 ease-out group-hover:-translate-y-3 group-hover:scale-[1.05]"
+                    />
+                    <span className="mt-2 flex flex-col gap-x-4 lg:flex-row lg:items-baseline lg:justify-between">
+                      <span className="font-display text-lg font-semibold tracking-tight lg:text-2xl">{s.title}</span>
+                      <span className="whitespace-nowrap tabular-nums text-mid">{from ? `dari ${rupiah(from)}` : s.fullRange}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-16 grid gap-x-10 md:grid-cols-2">
+            {polish.map((s) => (
+              <Link key={s.id} href={`/pricelist#${s.id}`} className="rise flex min-h-[5rem] flex-wrap items-center justify-between gap-x-4 border-t border-line py-4 hover:border-white/50">
+                <span className="font-display text-lg font-semibold tracking-tight lg:text-2xl">{s.title}</span>
+                <span className="tabular-nums text-mid">{s.fullRange}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section border-t border-line bg-surface">
+        <div className="wrap">
+          <h2 className="h2 rise">Dari ticket sampai map jadi</h2>
+          <ol className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="border-t-2 border-white/25 pt-5">
-                <h3 className="text-lg tracking-tight">
-                  <span className="mr-2 text-mid">{i + 1}.</span>
-                  {title}
-                </h3>
-                <p className="mt-2 text-[0.95rem] leading-relaxed text-mid">{text}</p>
+              <li key={title} className="rise lg:pt-[calc((3-var(--n))*3.25rem)]" style={{ "--n": i } as React.CSSProperties}>
+                {/* Setiap langkah naik satu undakan, seperti tangga blok. */}
+                <div className="border-t-[3px] border-text pt-5">
+                  <h3 className="text-xl tracking-tight lg:text-2xl">
+                    {i + 1}. {title}
+                  </h3>
+                  <p className="mt-3 leading-relaxed text-mid">{text}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -188,31 +218,19 @@ export const Home: React.FC = () => {
       <Reviews />
 
       <section className="section border-t border-line">
-        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
-          <h2 className="h2">Pertanyaan umum</h2>
+        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.45fr] lg:gap-20">
+          <h2 className="h2 rise">Pertanyaan umum</h2>
           <div>
             {FAQ.map(([q, a]) => (
               <details key={q} className="group border-t border-line last:border-b">
-                <summary className="flex min-h-[4rem] cursor-pointer list-none items-center justify-between gap-5 py-3 font-display font-semibold [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-[5rem] cursor-pointer list-none items-center justify-between gap-5 py-4 font-display text-lg font-semibold tracking-tight lg:text-xl [&::-webkit-details-marker]:hidden">
                   {q}
-                  <Plus className="h-5 w-5 shrink-0 text-mid transition-transform group-open:rotate-45" aria-hidden="true" />
+                  <Plus className="h-5 w-5 shrink-0 text-mid transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
                 </summary>
-                <p className="max-w-[62ch] pb-6 text-mid">{a}</p>
+                <p className="max-w-[62ch] pb-7 leading-relaxed text-mid">{a}</p>
               </details>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section className="section border-t border-line bg-surface">
-        <div className="wrap flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="h2 max-w-[18ch]">Punya konsep map? Ceritakan ke kami.</h2>
-            <p className="mt-4 max-w-[48ch] text-lg text-mid">
-              Referensi gambar atau sketsa kasar sudah cukup untuk mulai membahas harga.
-            </p>
-          </div>
-          <OrderLink>Buka ticket di Discord</OrderLink>
         </div>
       </section>
     </>

@@ -4,9 +4,10 @@ Website portofolio, galeri, dan pricelist jasa map Roblox: https://joversestudio
 
 | Halaman | Isi |
 | --- | --- |
-| `/` | Beranda, map terpopuler, ringkasan harga, cara order, ulasan, FAQ |
+| `/` | Hero 3D, tentang studio, map terpopuler, ringkasan harga, cara order, ulasan, FAQ |
 | `/portofolio` | Semua map dengan data langsung dari Roblox |
-| `/galeri` | Album screenshot |
+| `/portofolio/:id` | Detail satu map |
+| `/galeri` | Foto album staf dan gambar resmi setiap map di Roblox |
 | `/pricelist` | Semua layanan, slider budget, QRIS |
 | `/admin` | Portal staf: kelola map, harga, galeri, ulasan |
 
@@ -14,6 +15,8 @@ Website portofolio, galeri, dan pricelist jasa map Roblox: https://joversestudio
 
 - `shared/content.ts`: link Discord, daftar map bawaan, layanan, dan harga bawaan. Harga yang disimpan lewat `/admin` mengalahkan harga di file ini.
 - `src/`: React, TypeScript, Tailwind.
+- `src/three/`: maket 3D di hero. `themes.ts` berisi bentuk setiap jenis map, `diorama.ts` mesinnya. Dimuat terpisah setelah halaman tampil.
+- `src/assets/render/`: gambar statis dari maket yang sama, dipakai di pricelist dan sebagai pengganti 3D pada perangkat yang tidak mendukung.
 - `api/`: fungsi serverless Vercel. File berawalan `_` adalah modul bersama. Import relatif di sini wajib memakai akhiran `.js`.
 - `vercel.json`: rewrite dan security header. Host gambar baru harus ditambahkan ke `img-src`.
 

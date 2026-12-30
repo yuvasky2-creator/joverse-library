@@ -1,43 +1,84 @@
 import React, { useState } from "react";
-import { ALBUM_CATEGORIES } from "../../shared/content";
-import { AlbumGrid, useAlbums } from "@/components/Albums";
+import { Heart } from "lucide-react";
+import { ALBUM_CATEGORIES, MAP_CATEGORIES } from "../../shared/content";
+import type { PublicAlbum } from "../../shared/content";
 import { Filter } from "@/components/Filter";
 import { LoadError, PageHead } from "@/components/Layout";
-import { MapSkeleton } from "@/components/MapCard";
-import { Link, usePageMeta } from "@/lib/router";
+import { PhotoWall } from "@/components/PhotoWall";
+import { useToast } from "@/components/Toast";
+import { errorText, post } from "@/lib/api";
+import { transition } from "@/lib/motion";
+import { toPhotos, useAlbums, useMaps } from "@/lib/photos";
+import type { Photo } from "@/lib/photos";
+import { usePageMeta } from "@/lib/router";
+
+const CATEGORIES = [...new Set<string>([...MAP_CATEGORIES, ...ALBUM_CATEGORIES])];
 
 export const Gallery: React.FC = () => {
   usePageMeta(
-    "Galeri Build Map Roblox | Joverse Studio",
+    "Galeri Map Roblox | Joverse Studio",
     "Kumpulan screenshot build, lighting, dan terrain map Roblox karya Joverse Studio."
   );
-  const { data, error, reload, setData } = useAlbums();
+  const notify = useToast();
+  const maps = useMaps();
+  const albums = useAlbums();
   const [category, setCategory] = useState("");
-  const albums = data?.albums ?? [];
-  const shown = albums.filter((a) => !category || a.category === category);
+  const [busy, setBusy] = useState(false);
+
+  const list = albums.data?.albums ?? [];
+  const photos = toPhotos(list, maps.data?.maps ?? []);
+  const loading = !(maps.data || maps.error) || !(albums.data || albums.error);
+
+  const like = async (album: PublicAlbum) => {
+    setBusy(true);
+    try {
+      const result = await post<{ likesCount: number; liked: boolean }>("/api/gallery", { action: "toggle_like", albumId: album.id });
+      albums.setData({ albums: list.map((a) => (a.id === album.id ? { ...a, ...result } : a)) });
+    } catch (err) {
+      notify(errorText(err), true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const likeButton = ({ album }: Photo) =>
+    album && (
+      <button
+        type="button"
+        disabled={busy}
+        aria-pressed={album.liked}
+        aria-label={`Suka album ${album.title}, ${album.likesCount} orang`}
+        onClick={() => like(album)}
+        className="flex h-12 items-center gap-2 px-4 font-bold tabular-nums hover:bg-white/10"
+      >
+        <Heart className={`h-5 w-5 ${album.liked ? "fill-green text-green" : ""}`} aria-hidden="true" />
+        {album.likesCount}
+      </button>
+    );
 
   return (
     <>
-      <PageHead title="Galeri">Screenshot build, lighting, dan terrain dari map yang kami kerjakan.</PageHead>
-      <div className="wrap pb-24">
-        <Filter options={ALBUM_CATEGORIES.filter((c) => albums.some((a) => a.category === c))} value={category} onChange={setCategory} />
-        {error && !data ? (
-          <LoadError message={error} onRetry={reload} />
-        ) : !data ? (
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <MapSkeleton key={n} />
-            ))}
-          </div>
-        ) : albums.length === 0 ? (
-          <div className="border-t border-line pt-8">
-            <p className="text-lg text-mid">Belum ada album di galeri. Sementara itu, map yang sudah rilis bisa dilihat di portofolio.</p>
-            <Link href="/portofolio" className="btn btn-line mt-6">
-              Lihat portofolio
-            </Link>
+      <PageHead title="Galeri">Gambar dari map yang kami kerjakan. Klik untuk melihat lebih besar.</PageHead>
+      <div className="wrap pb-32">
+        <Filter
+          options={CATEGORIES.filter((c) => photos.some((p) => p.category === c))}
+          value={category}
+          onChange={(c) => transition(() => setCategory(c))}
+        />
+        {photos.length > 0 ? (
+          <PhotoWall key={category} photos={photos.filter((p) => !category || p.category === category)} action={likeButton} />
+        ) : loading ? (
+          <div aria-hidden="true" className="grid animate-pulse gap-10 lg:grid-cols-[1.45fr_1fr]">
+            <div className="aspect-video bg-surface" />
+            <div className="aspect-video bg-surface lg:mt-40" />
           </div>
         ) : (
-          <AlbumGrid albums={shown} onChange={(next) => setData({ albums: albums.map((a) => (a.id === next.id ? next : a)) })} />
+          <LoadError
+            message={maps.error || albums.error || "Belum ada gambar di galeri."}
+            onRetry={() => {
+              maps.reload();
+              albums.reload();
+            }}
+          />
         )}
       </div>
     </>

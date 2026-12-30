@@ -36,8 +36,8 @@ async function withLiveData(maps: StudioMap[]): Promise<LiveMap[]> {
         getJson<{ data: { id: number; upVotes: number; downVotes: number }[] }>(
           `https://games.roblox.com/v1/games/votes?universeIds=${ids}`
         ),
-        getJson<{ data: { universeId: number; thumbnails?: { imageUrl?: string }[] }[] }>(
-          `https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${ids}&countPerUniverse=1&defaults=true&size=768x432&format=Webp`
+        getJson<{ data: { universeId: number; thumbnails?: { state?: string; imageUrl?: string }[] }[] }>(
+          `https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=${ids}&countPerUniverse=10&defaults=false&size=768x432&format=Webp`
         ),
       ])
     : [null, null, null];
@@ -51,7 +51,10 @@ async function withLiveData(maps: StudioMap[]): Promise<LiveMap[]> {
     return {
       ...m,
       url: `https://www.roblox.com/games/${m.placeId}`,
-      image: thumbs?.data?.find((t) => t.universeId === universe)?.thumbnails?.[0]?.imageUrl ?? null,
+      images: (thumbs?.data?.find((t) => t.universeId === universe)?.thumbnails ?? [])
+        // Gambar yang belum selesai diproses Roblox hanya berisi kotak kosong.
+        .filter((t) => t.state === "Completed" && t.imageUrl)
+        .map((t) => t.imageUrl!),
       playing: isPublic ? game?.playing ?? null : null,
       visits: isPublic ? game?.visits ?? null : null,
       likePercent: isPublic && total > 0 ? Math.round((vote!.upVotes / total) * 100) : null,
@@ -65,7 +68,7 @@ export default api(async (req, res) => {
   const maps = await readDb().then((db) => db.site.maps ?? DEFAULT_MAPS, () => DEFAULT_MAPS);
   const live = await withLiveData(maps);
   // Disimpan di CDN Vercel supaya pengunjung ramai tidak membanjiri API Roblox.
-  const complete = live.every((m) => m.image);
+  const complete = live.every((m) => m.status === "private" || (m.images.length > 0 && m.visits !== null));
   res.setHeader("Cache-Control", `public, max-age=0, s-maxage=${complete ? 60 : 15}, stale-while-revalidate=300`);
   return res.status(200).json({ maps: live });
 });

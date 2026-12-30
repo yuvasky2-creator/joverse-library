@@ -1,11 +1,14 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { Footer, Header, PageHead } from "@/components/Layout";
+import { OrderSection } from "@/components/OrderSection";
 import { ToastProvider } from "@/components/Toast";
+import { watchPointer } from "@/lib/motion";
 import { Link, usePageMeta, usePath } from "@/lib/router";
 import { Gallery } from "@/pages/Gallery";
 import { Home } from "@/pages/Home";
 import { Portfolio } from "@/pages/Portfolio";
 import { Pricing } from "@/pages/Pricing";
+import { ProjectPage } from "@/pages/ProjectPage";
 
 const Admin = lazy(() => import("@/pages/Admin"));
 
@@ -52,6 +55,8 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { fai
 export const App: React.FC = () => {
   const path = usePath();
   const Page = PAGES[path] ?? NotFound;
+  const project = path.match(/^\/portofolio\/([\w-]+)$/)?.[1];
+  useEffect(watchPointer, []);
   return (
     <ErrorBoundary>
       <ToastProvider>
@@ -59,8 +64,9 @@ export const App: React.FC = () => {
           <Header />
           <main id="konten" tabIndex={-1} className="flex-1 outline-none">
             <Suspense fallback={<p className="wrap py-24 text-mid">Memuat...</p>}>
-              <Page />
+              {project ? <ProjectPage id={project} /> : <Page />}
             </Suspense>
+            {path !== "/admin" && <OrderSection />}
           </main>
           <Footer />
         </div>
