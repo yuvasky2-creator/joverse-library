@@ -24,7 +24,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       >
         {toast && (
           <p
-            className={`max-w-md rounded-[3px] border bg-raised px-5 py-3.5 text-sm font-semibold shadow-2xl ${
+            className={`max-w-md rounded-xl border bg-raised px-5 py-3.5 text-sm font-semibold shadow-2xl ${
               toast.isError ? "border-red/50 text-red" : "border-green/50"
             }`}
           >

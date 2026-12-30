@@ -22,12 +22,12 @@ export const ProjectPage: React.FC<{ id: string }> = ({ id }) => {
 
   if (error && !data) {
     return (
-      <div className="wrap py-24">
+      <div className="wrap py-32">
         <LoadError message={error} onRetry={reload} />
       </div>
     );
   }
-  if (!data) return <div className="wrap min-h-screen py-24 text-mid">Memuat...</div>;
+  if (!data) return <div className="wrap min-h-screen py-32 text-mid">Memuat...</div>;
   if (!map) {
     return (
       <>
@@ -47,18 +47,18 @@ export const ProjectPage: React.FC<{ id: string }> = ({ id }) => {
 
   return (
     <article>
-      <div className="wrap pt-10 md:pt-16">
+      <div className="wrap pt-24 lg:pt-10">
         <Link href="/portofolio" className="inline-flex min-h-[2.75rem] items-center gap-2 font-semibold text-mid hover:text-text">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Portofolio
         </Link>
-        <h1 className="h2 mt-4 max-w-[16em]">{map.title}</h1>
-        <div className="mt-10 grid gap-x-12 gap-y-10 lg:mt-14 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+        <h1 className="h1 mt-2 max-w-[16em]">{map.title}</h1>
+        <div className="mt-8 grid gap-5 xl:grid-cols-12">
+          <div className="panel self-start overflow-hidden xl:col-span-8">
             <ProjectImage key={map.id} map={map} eager />
           </div>
-          <div className="lg:col-span-4">
-            <p className="text-lg leading-relaxed">{map.description}</p>
-            <dl className="mt-8 border-b border-line">
+          <div className="panel p-6 xl:col-span-4">
+            <p className="leading-relaxed">{map.description}</p>
+            <dl className="mt-6 border-b border-line">
               {[["Jenis", map.category], ...projectStats(map)].map(([label, value]) => (
                 <div key={label} className="flex items-baseline justify-between gap-4 border-t border-line py-4">
                   <dt className="text-mid">{label}</dt>
@@ -67,7 +67,7 @@ export const ProjectPage: React.FC<{ id: string }> = ({ id }) => {
               ))}
             </dl>
             {map.status === "published" && (
-              <a href={map.url} target="_blank" rel="noopener noreferrer" className="btn btn-main mt-8 w-full">
+              <a href={map.url} target="_blank" rel="noopener noreferrer" className="btn btn-main mt-6 w-full">
                 Main di Roblox <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
               </a>
             )}
@@ -76,17 +76,17 @@ export const ProjectPage: React.FC<{ id: string }> = ({ id }) => {
       </div>
 
       {more.length > 0 && (
-        <section className="wrap pt-24">
-          <h2 className="h3 mb-10">Gambar lainnya</h2>
+        <section className="wrap pt-16">
+          <h2 className="h2 mb-8">Gambar lainnya</h2>
           <PhotoWall photos={more} />
         </section>
       )}
 
       {service && (
-        <section className="wrap pt-24 lg:pt-32">
-          <div className="grid gap-x-16 gap-y-8 border-t border-line pt-12 lg:grid-cols-[1fr_1.45fr]">
+        <section className="wrap pt-16">
+          <div className="panel grid gap-x-12 gap-y-8 p-6 lg:grid-cols-[1fr_1.45fr] lg:p-8">
             <div>
-              <h2 className="h3">Mau map seperti ini?</h2>
+              <h2 className="h2">Mau map seperti ini?</h2>
               <p className="mt-3 text-mid">
                 {service.title}, <span className="tabular-nums">{service.fullRange}</span>
               </p>
@@ -106,15 +106,15 @@ export const ProjectPage: React.FC<{ id: string }> = ({ id }) => {
       )}
 
       {next && next !== map && (
-        <Link href={projectPath(next)} className="group mt-24 block border-t border-line lg:mt-32">
-          <span className="wrap flex items-center justify-between gap-6 py-14 lg:py-20">
+        <div className="wrap py-16">
+          <Link href={projectPath(next)} className="panel group flex items-center justify-between gap-6 p-6 lg:p-8">
             <span>
               <span className="text-mid">Map berikutnya</span>
-              <span className="h2 mt-2 block font-display font-semibold">{next.title}</span>
+              <span className="h2 mt-1 block font-display font-semibold">{next.title}</span>
             </span>
-            <ArrowRight className="h-10 w-10 shrink-0 transition-transform duration-500 group-hover:translate-x-3" aria-hidden="true" />
-          </span>
-        </Link>
+            <ArrowRight className="h-8 w-8 shrink-0 transition-transform duration-500 group-hover:translate-x-2" aria-hidden="true" />
+          </Link>
+        </div>
       )}
     </article>
   );

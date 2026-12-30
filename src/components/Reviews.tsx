@@ -61,13 +61,13 @@ const ReviewForm: React.FC<{ onSent: (reviews: PublicReview[]) => void }> = ({ o
   };
 
   return (
-    <form onSubmit={submit} className="space-y-5 bg-surface p-6 md:p-8">
+    <form onSubmit={submit} className="panel space-y-5 p-6">
       <h3 className="text-xl tracking-tight">Tulis ulasan</h3>
       <fieldset>
         <legend className="label">Nilai</legend>
         <div className="-ml-2 flex">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="grid h-11 w-11 cursor-pointer place-items-center rounded-[3px] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-green">
+            <label key={n} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-green">
               <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
               <span className="sr-only">{n} bintang</span>
               <Star aria-hidden="true" className={`h-7 w-7 ${n <= rating ? "fill-text text-text" : "text-white/30"}`} />
@@ -121,7 +121,7 @@ export const Reviews: React.FC = () => {
 
   return (
     <section id="ulasan" className="section border-t border-line">
-      <div className="wrap grid gap-12 lg:grid-cols-[1fr_24rem] lg:gap-16">
+      <div className="wrap grid gap-12 xl:grid-cols-[1fr_23rem]">
         <div>
           <h2 className="h2">Kata mereka</h2>
           {reviews.length > 0 && (
@@ -133,11 +133,11 @@ export const Reviews: React.FC = () => {
             {error && !data ? (
               <LoadError message={error} onRetry={reload} />
             ) : data && reviews.length === 0 ? (
-              <p className="text-lg text-mid">Belum ada ulasan. Pernah order di sini? Ceritakan hasilnya.</p>
+              <p className="panel p-6 text-lg text-mid">Belum ada ulasan. Pernah order di sini? Ceritakan hasilnya.</p>
             ) : (
-              <ul className="border-b border-line">
+              <ul className="grid gap-4">
                 {(all ? reviews : reviews.slice(0, 4)).map((r) => (
-                  <li key={r.id} className="border-t border-line py-6">
+                  <li key={r.id} className="panel p-6">
                     <Stars value={r.rating} />
                     <p className="mt-3 max-w-[62ch] break-words text-lg">{r.comment}</p>
                     <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-mid">
@@ -154,13 +154,13 @@ export const Reviews: React.FC = () => {
               </ul>
             )}
             {!all && reviews.length > 4 && (
-              <button type="button" className="btn btn-line mt-2" onClick={() => setAll(true)}>
+              <button type="button" className="btn btn-line mt-5" onClick={() => setAll(true)}>
                 Lihat semua ulasan
               </button>
             )}
           </div>
         </div>
-        <div className="lg:sticky lg:top-28 lg:self-start">
+        <div className="xl:sticky xl:top-8 xl:self-start">
           <ReviewForm onSent={(next) => setData({ reviews: next })} />
         </div>
       </div>

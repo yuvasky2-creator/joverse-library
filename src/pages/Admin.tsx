@@ -64,7 +64,7 @@ const DeleteButton: React.FC<{ what: string; disabled: boolean; onConfirm: () =>
     type="button"
     disabled={disabled}
     aria-label={`Hapus ${what}`}
-    className="grid h-11 w-11 shrink-0 place-items-center rounded-[3px] text-mid hover:bg-red/15 hover:text-red disabled:opacity-50"
+    className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-mid hover:bg-red/15 hover:text-red disabled:opacity-50"
     onClick={() => window.confirm(`Hapus ${what}? Tindakan ini tidak bisa dibatalkan.`) && onConfirm()}
   >
     <Trash2 className="h-5 w-5" />
@@ -247,7 +247,7 @@ const GalleryTab: React.FC = () => {
         <ul className="border-t border-line">
           {albums.map((a) => (
             <li key={a.id} className="flex items-center gap-4 border-b border-line py-3">
-              <img src={a.images[0]?.url} alt="" className="h-14 w-20 rounded-[3px] bg-raised object-cover" />
+              <img src={a.images[0]?.url} alt="" className="h-14 w-20 rounded-[10px] bg-raised object-cover" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{a.title}</p>
                 <p className="text-sm text-mid">
@@ -320,7 +320,7 @@ const Login: React.FC<{ onLogin: (staff: Staff) => void }> = ({ onLogin }) => {
     }
   };
   return (
-    <form onSubmit={submit} className="wrap max-w-md space-y-5 py-20">
+    <form onSubmit={submit} className="panel mx-auto mb-24 mt-28 w-[calc(100%-2rem)] max-w-md space-y-5 p-6 sm:p-8 lg:mt-20">
       <h1 className="h2">Portal staf</h1>
       <Field label="Username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
       <Field label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
@@ -346,17 +346,17 @@ const Admin: React.FC = () => {
 
   if (error && !data) {
     return (
-      <div className="wrap py-20">
+      <div className="wrap py-32">
         <LoadError message={error} onRetry={reload} />
       </div>
     );
   }
-  if (!data) return <p className="wrap py-20 text-mid">Memuat...</p>;
+  if (!data) return <p className="wrap py-32 text-mid">Memuat...</p>;
   if (!data.user) return <Login onLogin={(user) => setData({ user })} />;
 
   const Tab = TABS[tab];
   return (
-    <div className="wrap pb-24 pt-14">
+    <div className="wrap pb-24 pt-28 lg:pt-14">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="h2">Portal staf</h1>
@@ -378,7 +378,7 @@ const Admin: React.FC = () => {
           Keluar
         </button>
       </div>
-      <div role="group" aria-label="Bagian" className="my-10 flex flex-wrap gap-x-7 gap-y-1">
+      <div role="group" aria-label="Bagian" className="panel my-8 flex w-fit flex-wrap gap-1 p-1.5">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map((name) => (
           <button key={name} type="button" className="chip" aria-pressed={tab === name} onClick={() => setTab(name)}>
             {name}

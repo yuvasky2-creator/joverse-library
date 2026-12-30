@@ -30,17 +30,18 @@ export const OrderSection: React.FC = () => {
     );
 
   return (
-    <section id="order" className="section border-t border-line bg-surface">
+    <section id="order" className="section border-t border-line">
       <div className="wrap">
-        <div className="rise grid gap-x-16 gap-y-5 lg:grid-cols-[1.45fr_1fr] lg:items-end">
+        <div className="panel p-5 sm:p-8 lg:p-10">
+        <div className="grid gap-x-12 gap-y-4 xl:grid-cols-[1.35fr_1fr] xl:items-end">
           <h2 className="h2 max-w-[11em]">Ceritakan map yang mau kamu bangun.</h2>
           <p className="max-w-[46ch] text-lg leading-relaxed text-mid">
             Isi seperlunya. Kami susun jadi satu pesan yang tinggal ditempel di ticket Discord.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-x-16 gap-y-10 lg:mt-16 lg:grid-cols-[1.45fr_1fr]">
-          <form className="grid content-start gap-6 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+        <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[1.35fr_1fr]">
+          <form className="grid content-start gap-5 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
             <label className={hasTiers ? "" : "sm:col-span-2"}>
               <span className="label">Layanan</span>
               <select className="field" value={serviceId} onChange={(e) => setOrderService(e.target.value)}>
@@ -80,7 +81,7 @@ export const OrderSection: React.FC = () => {
 
           <div className="flex flex-col">
             <p className="label">Pesan kamu</p>
-            <pre className="flex-1 whitespace-pre-wrap break-words border-l-2 border-green bg-bg p-5 font-sans text-[0.95rem] leading-relaxed">
+            <pre className="flex-1 whitespace-pre-wrap break-words inset p-5 font-sans text-[0.95rem] leading-relaxed">
               {lines.join("\n")}
             </pre>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -92,6 +93,7 @@ export const OrderSection: React.FC = () => {
               </button>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>

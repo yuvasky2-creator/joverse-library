@@ -58,7 +58,7 @@ export const Gallery: React.FC = () => {
   return (
     <>
       <PageHead title="Galeri">Gambar dari map yang kami kerjakan. Klik untuk melihat lebih besar.</PageHead>
-      <div className="wrap pb-32">
+      <div className="wrap pb-24">
         <Filter
           options={CATEGORIES.filter((c) => photos.some((p) => p.category === c))}
           value={category}
@@ -67,9 +67,9 @@ export const Gallery: React.FC = () => {
         {photos.length > 0 ? (
           <PhotoWall key={category} photos={photos.filter((p) => !category || p.category === category)} action={likeButton} />
         ) : loading ? (
-          <div aria-hidden="true" className="grid animate-pulse gap-10 lg:grid-cols-[1.45fr_1fr]">
+          <div aria-hidden="true" className="grid animate-pulse gap-6 lg:grid-cols-[1.35fr_1fr]">
             <div className="aspect-video bg-surface" />
-            <div className="aspect-video bg-surface lg:mt-40" />
+            <div className="aspect-video bg-surface " />
           </div>
         ) : (
           <LoadError

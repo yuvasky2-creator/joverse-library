@@ -18,12 +18,12 @@ function wants3d(): boolean {
   return Boolean(document.createElement("canvas").getContext("webgl2"));
 }
 
-/** Posisi maket: kanan layar di desktop, bagian atas di HP. */
-function framing() {
-  const aspect = innerWidth / innerHeight;
+/** Posisi maket di dalam kanvas: kanan di desktop, bagian atas di HP. */
+function framing(el: HTMLElement) {
+  const aspect = el.clientWidth / Math.max(1, el.clientHeight);
   return innerWidth >= 1024
-    ? { x: 0.71, y: 0.465, zoom: Math.min(0.98, aspect * 0.55) }
-    : { x: 0.5, y: innerWidth >= 640 ? 0.33 : 0.29, zoom: Math.min(0.72, aspect * 0.96) };
+    ? { x: 0.715, y: 0.47, zoom: Math.min(0.98, aspect * 0.54) }
+    : { x: 0.5, y: innerWidth >= 640 ? 0.34 : 0.31, zoom: Math.min(0.72, aspect * 0.94) };
 }
 
 export const Hero: React.FC<{ services: Service[] }> = ({ services }) => {
@@ -52,7 +52,7 @@ export const Hero: React.FC<{ services: Service[] }> = ({ services }) => {
       try {
         scene = createDiorama(canvas.current, {
           category: shown.current,
-          center: framing,
+          center: () => framing(section.current ?? document.body),
           maxPixelRatio: innerWidth < 1024 ? 1.5 : 1.75,
           onReady: () => setLive(true),
           onTooSlow: () => setLive(false),
@@ -110,7 +110,7 @@ export const Hero: React.FC<{ services: Service[] }> = ({ services }) => {
     <section
       ref={section}
       data-live={live}
-      className="stage relative isolate -mt-[4.5rem] flex min-h-[max(41rem,100svh)] flex-col justify-end overflow-hidden [--sx:50%] [--sy:30%] lg:[--sx:70%] lg:[--sy:52%]"
+      className="stage relative isolate flex min-h-[max(42rem,100svh)] flex-col justify-end overflow-hidden"
     >
       <img
         src={RENDERS[category]}
@@ -118,19 +118,19 @@ export const Hero: React.FC<{ services: Service[] }> = ({ services }) => {
         width={1100}
         height={900}
         fetchPriority="high"
-        className="still absolute left-1/2 top-[4.5rem] -z-10 w-[min(118vw,40rem)] max-w-none -translate-x-1/2 lg:left-[71%] lg:top-[49%] lg:w-[min(58vw,64rem)] lg:-translate-y-1/2"
+        className="still absolute left-1/2 top-[5.5rem] -z-10 w-[min(118vw,40rem)] max-w-none -translate-x-1/2 lg:left-[71.5%] lg:top-[47%] lg:w-[min(calc(var(--cw)*0.58),62rem)] lg:-translate-y-1/2"
       />
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-bg via-bg/80 to-transparent lg:h-[22%] lg:via-bg/30" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-bg/95 via-bg/75 to-transparent lg:inset-y-0 lg:right-auto lg:h-full lg:w-[62%] lg:bg-gradient-to-r lg:from-bg/80 lg:via-bg/45" />
 
-      <div className="wrap pointer-events-none relative pb-8 lg:pb-14">
-        <h1 className="h1 max-w-[9.5em] lg:max-w-[7.4em]">
+      <div className="wrap pointer-events-none relative pb-7 lg:my-auto lg:pb-6 lg:pt-10">
+        <h1 className="h1 max-w-[8.6em]">
           <SplitText>Map Roblox, dibangun blok demi blok.</SplitText>
         </h1>
-        <p className="enter mt-5 max-w-[42ch] text-[1.05rem] leading-relaxed text-text/85 lg:mt-7 lg:text-xl lg:leading-relaxed">
+        <p className="enter mt-5 max-w-[38ch] text-[1.05rem] leading-relaxed text-text/85 lg:text-lg">
           Joverse Studio merancang map ekspedisi, hangout, horor, sampai club, dari terrain sampai sistemnya.
         </p>
-        <div className="enter pointer-events-auto mt-7 flex flex-wrap gap-3 lg:mt-9" style={{ "--i": 1 } as React.CSSProperties}>
+        <div className="enter pointer-events-auto mt-7 flex flex-wrap gap-3" style={{ "--i": 1 } as React.CSSProperties}>
           <Link href="/portofolio" data-magnetic className="btn btn-main">
             Lihat portofolio
           </Link>
@@ -141,12 +141,12 @@ export const Hero: React.FC<{ services: Service[] }> = ({ services }) => {
       </div>
 
       <div
-        className="enter relative border-t border-line bg-bg/60 backdrop-blur-sm"
+        className="enter panel wrap relative mb-4 overflow-hidden lg:mb-6"
         style={{ "--i": 2, "--tour": `${TOUR_MS}ms` } as React.CSSProperties}
         data-paused={!visible}
       >
-        <div className="wrap flex items-center gap-4">
-          <div ref={tabs} role="group" aria-label="Jenis map pada maket 3D" className="rail relative flex flex-1 gap-6 lg:gap-9">
+        <div className="flex items-center gap-3 px-5">
+          <div ref={tabs} role="group" aria-label="Jenis map pada maket 3D" className="rail relative flex flex-1 gap-6 lg:gap-7">
             {MAP_CATEGORIES.map((name, i) => (
               <button
                 key={name}
@@ -178,7 +178,7 @@ export const Hero: React.FC<{ services: Service[] }> = ({ services }) => {
             {touring ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           </button>
           {service && from && (
-            <Link href={`/pricelist#${service.id}`} className="link hidden shrink-0 md:inline-flex">
+            <Link href={`/pricelist#${service.id}`} className="link hidden shrink-0 md:inline-flex lg:hidden xl:inline-flex">
               {category} dari {rupiah(from)} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           )}

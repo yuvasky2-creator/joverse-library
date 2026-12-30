@@ -42,7 +42,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { fai
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div className="wrap py-24">
+      <div className="wrap py-32">
         <h1 className="h2">Halaman gagal dimuat</h1>
         <button type="button" className="btn btn-main mt-8" onClick={() => location.reload()}>
           Muat ulang
@@ -60,10 +60,10 @@ export const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <ToastProvider>
-        <div className="flex min-h-screen flex-col">
+        <div className="flex min-h-screen flex-col pl-[var(--side)] transition-[padding] duration-300">
           <Header />
           <main id="konten" tabIndex={-1} className="flex-1 outline-none">
-            <Suspense fallback={<p className="wrap py-24 text-mid">Memuat...</p>}>
+            <Suspense fallback={<p className="wrap py-32 text-mid">Memuat...</p>}>
               {project ? <ProjectPage id={project} /> : <Page />}
             </Suspense>
             {path !== "/admin" && <OrderSection />}

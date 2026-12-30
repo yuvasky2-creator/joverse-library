@@ -44,7 +44,7 @@ const Viewer: React.FC<{
           </p>
           <div className="flex items-center gap-2">
             {action?.(photo)}
-            <button type="button" aria-label="Tutup foto" onClick={onClose} className="grid h-12 w-12 place-items-center hover:bg-white/10">
+            <button type="button" aria-label="Tutup foto" onClick={onClose} className="grid h-12 w-12 place-items-center rounded-lg hover:bg-white/10">
               <X />
             </button>
           </div>
@@ -69,10 +69,10 @@ const Viewer: React.FC<{
           </div>
           {photos.length > 1 && (
             <>
-              <button type="button" aria-label="Foto sebelumnya" onClick={() => step(-1)} className="absolute bottom-0 left-4 grid h-12 w-12 place-items-center bg-bg/80 hover:bg-raised lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2">
+              <button type="button" aria-label="Foto sebelumnya" onClick={() => step(-1)} className="absolute bottom-0 left-4 grid h-12 w-12 place-items-center rounded-lg bg-bg/80 hover:bg-raised lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2">
                 <ChevronLeft />
               </button>
-              <button type="button" aria-label="Foto berikutnya" onClick={() => step(1)} className="absolute bottom-0 right-4 grid h-12 w-12 place-items-center bg-bg/80 hover:bg-raised lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2">
+              <button type="button" aria-label="Foto berikutnya" onClick={() => step(1)} className="absolute bottom-0 right-4 grid h-12 w-12 place-items-center rounded-lg bg-bg/80 hover:bg-raised lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2">
                 <ChevronRight />
               </button>
             </>
@@ -93,7 +93,7 @@ const Tile: React.FC<{ photo: Photo; eager: boolean; onOpen: (el: HTMLImageEleme
   if (failed) return null;
   return (
     <button type="button" data-photo={photo.id} data-tilt className="tilt unmask group block w-full text-left" onClick={() => onOpen(image.current!)}>
-      <span className="tilt-body block rounded-[3px] bg-surface">
+      <span className="tilt-body block rounded-[14px] border border-line bg-surface">
         <img
           ref={image}
           src={photo.url}
@@ -145,9 +145,9 @@ export const PhotoWall: React.FC<{ photos: Photo[]; action?: (photo: Photo) => R
     );
 
   return (
-    <div ref={wall} className="flex flex-col gap-10 lg:grid lg:grid-cols-[1.45fr_1fr] lg:items-start lg:gap-x-10">
-      <div className="contents lg:flex lg:flex-col lg:gap-14">{column(0)}</div>
-      <div className="contents lg:flex lg:flex-col lg:gap-14 lg:pt-40">{column(1)}</div>
+    <div ref={wall} className="flex flex-col gap-8 lg:grid lg:grid-cols-[1.35fr_1fr] lg:items-start lg:gap-x-6">
+      <div className="contents lg:flex lg:flex-col lg:gap-8">{column(0)}</div>
+      <div className="contents lg:flex lg:flex-col lg:gap-8">{column(1)}</div>
       {open !== null && photos[open] && (
         <Viewer photos={photos} index={open} onMove={setOpen} onClose={close} action={action} />
       )}

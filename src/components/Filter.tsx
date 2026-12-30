@@ -6,7 +6,7 @@ export const Filter: React.FC<{
   onChange: (value: string) => void;
 }> = ({ options, value, onChange }) =>
   options.length < 2 ? null : (
-    <div role="group" aria-label="Filter kategori" className="mb-14 flex flex-wrap gap-x-7 gap-y-1">
+    <div role="group" aria-label="Filter kategori" className="panel rail mb-8 flex w-fit max-w-full gap-1 p-1.5">
       {["", ...options].map((option) => (
         <button key={option} type="button" className="chip" aria-pressed={value === option} onClick={() => onChange(option)}>
           {option || "Semua"}
