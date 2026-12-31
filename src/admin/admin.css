@@ -1,0 +1,33 @@
+.admin {
+  --text: 9 18 42;
+  --mid: 72 85 114;
+  --sky: 27 72 224;
+  --line: 9 18 42;
+  --line-a: 0.16;
+  color-scheme: light;
+  font-size: 1rem;
+  color: rgb(var(--text));
+}
+div.admin { background: #edf0f6; }
+.admin h1, .admin h2 { font-stretch: 112%; line-height: 1.2; letter-spacing: -0.015em; }
+.admin .field { background: #fff; }
+.admin .btn-line { background: #fff; }
+.admin .btn-line:hover { background: rgb(9 18 42 / 0.06); }
+.admin .card { border-radius: 8px; border: 1px solid rgb(9 18 42 / 0.12); background: #fff; }
+
+.admin .table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin .table th { padding: 0.85rem 1.1rem; font-size: 0.95rem; font-weight: 600; color: rgb(var(--mid)); }
+.admin .table td { padding: 0.7rem 1.1rem; border-top: 1px solid rgb(9 18 42 / 0.1); vertical-align: middle; }
+
+/* Di layar sempit, tiap baris tabel menjadi satu kartu. */
+@media (max-width: 899px) {
+  .admin .table, .admin .table tbody, .admin .table tr, .admin .table td { display: block; }
+  .admin .table thead { display: none; }
+  .admin .table tr { display: flex; flex-direction: column; padding: 1rem; border-top: 1px solid rgb(9 18 42 / 0.12); }
+  .admin .table tr:first-child { border-top: 0; }
+  .admin .table td { padding: 0.25rem 0; border: 0; }
+  .admin .table td[data-main] { order: -1; padding-bottom: 0.6rem; }
+  .admin .table td[data-label] { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .admin .table td[data-label]::before { content: attr(data-label); color: rgb(var(--mid)); }
+  .admin .table td[data-actions] > span { flex-wrap: wrap; }
+}

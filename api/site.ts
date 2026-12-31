@@ -1,74 +1,53 @@
-import { DEFAULT_MAPS, MAP_CATEGORIES, SERVICES } from "../shared/content.js";
-import type { MapCategory, ServicePrice, StudioMap } from "../shared/content.js";
-import { readDb, updateDb } from "./_db.js";
-import type { PermanentDatabase } from "./_db.js";
-import { api, cleanText, HttpError, readBody, requireSameOrigin } from "./_http.js";
-import { readStaffSession } from "./_session.js";
+import { SITE_URL } from "../shared/content.js";
+import type { Service, SiteContent } from "../shared/content.js";
+import { db, hasDb, rows } from "./_db.js";
+import { api, first, HttpError } from "./_http.js";
+import { readServices, readSettings } from "./_read.js";
+import { SEED_CATEGORIES, SEED_PROJECTS, SEED_SERVICES, SEED_SETTINGS } from "./_seed.js";
 
-const siteOf = (db: PermanentDatabase) => ({
-  maps: db.site.maps ?? DEFAULT_MAPS,
-  services: SERVICES.map((s) => ({ ...s, ...db.site.prices[s.id] })),
-});
+async function readSite(): Promise<SiteContent> {
+  if (!hasDb()) return { settings: SEED_SETTINGS, categories: SEED_CATEGORIES, services: SEED_SERVICES };
+  const source = await db();
+  const [settings, all, categories] = await Promise.all([
+    readSettings(source),
+    readServices(source),
+    rows<{ name: string }>(source, "select name from service_categories order by position, id"),
+  ]);
+  const services: Service[] = all.filter((s) => s.active).map(({ active: _a, categoryId: _c, ...service }) => service);
+  return {
+    settings,
+    services,
+    categories: categories.map((c) => c.name).filter((name) => services.some((s) => s.category === name)),
+  };
+}
 
-/** Konten yang bisa diubah staf: daftar map portofolio dan harga layanan. */
+async function sitemap(): Promise<string> {
+  const paths = ["/", "/portofolio", "/galeri", "/layanan", "/tentang", "/kontak"];
+  if (hasDb()) {
+    const source = await db();
+    const [projects, posts] = await Promise.all([
+      rows<{ slug: string }>(source, "select slug from portfolio_projects where published order by position"),
+      rows<{ slug: string }>(source, "select slug from gallery_posts where published order by created_at desc limit 1000"),
+    ]);
+    paths.push(...projects.map((p) => `/portofolio/${p.slug}`), ...posts.map((p) => `/galeri/${p.slug}`));
+  } else {
+    paths.push(...SEED_PROJECTS.map((p) => `/portofolio/${p.slug}`));
+  }
+  const urls = paths.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+/** Teks halaman, kontak, layanan, dan harga untuk website publik. */
 export default api(async (req, res) => {
-  if (req.method === "GET") return res.status(200).json(siteOf(await readDb()));
-  if (req.method !== "POST") throw new HttpError(405, "Metode tidak didukung.");
-  requireSameOrigin(req);
-  if (!readStaffSession(req)) {
-    throw new HttpError(403, "Khusus Owner atau Admin. Silakan login ulang.");
+  if (req.method !== "GET") throw new HttpError(405, "Metode tidak didukung.");
+  if (first(req.query.format) === "sitemap") {
+    const xml = await sitemap();
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600");
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    return res.status(200).end(xml);
   }
-  const body = readBody(req);
-
-  if (body.action === "save_map") {
-    const placeId = cleanText(body.placeId, 20);
-    const map: StudioMap = {
-      id: `map_${placeId}`,
-      placeId,
-      title: cleanText(body.title, 100),
-      category: body.category as MapCategory,
-      description: cleanText(body.description, 400),
-      status: body.status === "private" ? "private" : "published",
-    };
-    if (!/^\d{5,20}$/.test(placeId)) throw new HttpError(400, "Link atau Place ID Roblox tidak valid.");
-    if (!map.title) throw new HttpError(400, "Judul map wajib diisi.");
-    if (!MAP_CATEGORIES.includes(map.category)) throw new HttpError(400, "Kategori tidak dikenal.");
-
-    const site = await updateDb((db) => {
-      const maps = [...(db.site.maps ?? DEFAULT_MAPS)];
-      const index = maps.findIndex((m) => m.placeId === placeId);
-      if (index >= 0) maps[index] = { ...map, id: maps[index].id };
-      else maps.unshift(map);
-      if (maps.length > 50) throw new HttpError(400, "Maksimal 50 map.");
-      db.site.maps = maps;
-      return siteOf(db);
-    });
-    return res.status(200).json(site);
-  }
-
-  if (body.action === "delete_map") {
-    const placeId = cleanText(body.placeId, 20);
-    const site = await updateDb((db) => {
-      db.site.maps = (db.site.maps ?? DEFAULT_MAPS).filter((m) => m.placeId !== placeId);
-      return siteOf(db);
-    });
-    return res.status(200).json(site);
-  }
-
-  if (body.action === "save_price") {
-    const service = SERVICES.find((s) => s.id === body.serviceId);
-    if (!service) throw new HttpError(400, "Layanan tidak ditemukan.");
-    const price: ServicePrice = { fullRange: cleanText(body.fullRange, 60) };
-    if (!price.fullRange) throw new HttpError(400, "Rentang harga wajib diisi.");
-    if (service.freeAssetTier) price.freeAssetTier = cleanText(body.freeAssetTier, 60);
-    if (service.premiumAssetTier) price.premiumAssetTier = cleanText(body.premiumAssetTier, 60);
-
-    const site = await updateDb((db) => {
-      db.site.prices[service.id] = price;
-      return siteOf(db);
-    });
-    return res.status(200).json(site);
-  }
-
-  throw new HttpError(400, "Aksi tidak dikenal.");
+  const site = await readSite();
+  // Harga baru tampil ke semua pengunjung dalam hitungan detik.
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=5, stale-while-revalidate=20");
+  return res.status(200).json(site);
 });

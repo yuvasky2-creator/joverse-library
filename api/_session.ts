@@ -2,7 +2,6 @@ import crypto from "node:crypto";
 import type { ApiRequest, ApiResponse } from "./_types.js";
 
 export const DISCORD_SESSION_COOKIE = "joverse_discord_session";
-export const STAFF_SESSION_COOKIE = "joverse_staff_session";
 export const GUEST_COOKIE = "joverse_guest";
 export const OAUTH_STATE_COOKIE = "joverse_oauth_state";
 
@@ -10,13 +9,6 @@ export interface DiscordSessionPayload {
   discordId: string;
   username: string;
   globalName?: string;
-  exp: number;
-}
-
-export interface StaffSessionPayload {
-  id: string;
-  username: string;
-  role: "owner" | "admin";
   exp: number;
 }
 
@@ -34,9 +26,7 @@ function getSigningSecret(): string {
   if (envSecret && envSecret.length >= 16) return envSecret;
 
   const serverSecret =
-    process.env.DISCORD_CLIENT_SECRET ||
-    process.env.UPSTASH_REDIS_REST_TOKEN ||
-    process.env.KV_REST_API_TOKEN;
+    process.env.DISCORD_CLIENT_SECRET || process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (serverSecret) {
     return crypto.createHash("sha256").update(`joverse-session:${serverSecret}`).digest("hex");
   }
@@ -146,11 +136,6 @@ export function readDiscordSession(req: ApiRequest): DiscordSessionPayload | nul
   return verifyToken<DiscordSessionPayload>(DISCORD_SESSION_COOKIE, cookies[DISCORD_SESSION_COOKIE]);
 }
 
-export function readStaffSession(req: ApiRequest): StaffSessionPayload | null {
-  const cookies = parseCookies(req);
-  return verifyToken<StaffSessionPayload>(STAFF_SESSION_COOKIE, cookies[STAFF_SESSION_COOKIE]);
-}
-
 export function getOriginUrl(req: ApiRequest): string {
   const proto = String(
     req.headers["x-forwarded-proto"] || (isHttpsRequest(req) ? "https" : "http")
@@ -166,9 +151,6 @@ export function resolveVisitor(
   req: ApiRequest,
   res: ApiResponse
 ): { id: string; name: string | null; verified: boolean } {
-  const staff = readStaffSession(req);
-  if (staff) return { id: staff.id, name: staff.username, verified: true };
-
   const discord = readDiscordSession(req);
   if (discord) {
     return {
@@ -195,8 +177,5 @@ function readGuestId(req: ApiRequest): string | null {
 /** ID pengunjung yang sudah ada, tanpa membuat cookie baru. Aman untuk GET. */
 export function currentVisitorId(req: ApiRequest): string | null {
   const discord = readDiscordSession(req);
-  return (
-    readStaffSession(req)?.id ??
-    (discord ? `discord_${discord.discordId}` : readGuestId(req))
-  );
+  return discord ? `discord_${discord.discordId}` : readGuestId(req);
 }

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ApiRequest, ApiResponse } from "./_types.js";
-import { redisPipeline } from "./_redis.js";
+import { db, hasDb, rows } from "./_db.js";
 
 /** Kesalahan yang pesannya aman ditampilkan ke pengguna. */
 export class HttpError extends Error {
@@ -69,44 +69,36 @@ export function cleanText(input: unknown, maxLen: number): string {
 const memoryHits = new Map<string, { count: number; resetAt: number }>();
 
 /**
- * Batasi jumlah aksi per alamat IP. Dengan Redis, batas berlaku untuk semua instance;
- * tanpa Redis, batas berlaku per instance server.
+ * Batasi jumlah aksi per alamat IP. Dihitung di database supaya berlaku untuk semua
+ * server; tanpa database, dihitung per server.
  */
-export async function rateLimit(
-  req: ApiRequest,
-  bucket: string,
-  max: number,
-  windowSec: number
-): Promise<void> {
+export async function rateLimit(req: ApiRequest, bucket: string, max: number, windowSec: number): Promise<void> {
   const ip =
     first(req.headers["x-real-ip"]) ||
     first(req.headers["x-forwarded-for"]).split(",")[0].trim() ||
     req.socket?.remoteAddress ||
     "unknown";
-  const key = `jv:rl:${bucket}:${createHash("sha256").update(ip).digest("hex").slice(0, 24)}`;
+  const key = `${bucket}:${createHash("sha256").update(ip).digest("hex").slice(0, 24)}`;
 
-  let count: number | null = null;
-  const redis = await redisPipeline([
-    ["SET", key, 0, "EX", windowSec, "NX"],
-    ["INCR", key],
-  ]);
-  if (redis) count = Number(redis[1]?.result) || null;
-
-  if (count === null) {
+  let count: number;
+  if (hasDb()) {
+    const source = await db();
+    const [hit] = await rows<{ hits: number }>(
+      source,
+      `insert into rate_limits values ($1, 1, now() + make_interval(secs => $2))
+       on conflict (key) do update set
+         hits = case when rate_limits.reset_at < now() then 1 else rate_limits.hits + 1 end,
+         reset_at = case when rate_limits.reset_at < now() then excluded.reset_at else rate_limits.reset_at end
+       returning hits`,
+      [key, windowSec]
+    );
+    count = hit.hits;
+    if (Math.random() < 0.02) await source.query("delete from rate_limits where reset_at < now()");
+  } else {
     const now = Date.now();
-    if (memoryHits.size > 5000) {
-      for (const [k, v] of memoryHits) if (v.resetAt < now) memoryHits.delete(k);
-    }
     const hit = memoryHits.get(key);
-    if (!hit || hit.resetAt < now) {
-      memoryHits.set(key, { count: 1, resetAt: now + windowSec * 1000 });
-      count = 1;
-    } else {
-      count = ++hit.count;
-    }
+    count = hit && hit.resetAt > now ? hit.count + 1 : 1;
+    memoryHits.set(key, { count, resetAt: count === 1 ? now + windowSec * 1000 : hit!.resetAt });
   }
-
-  if (count > max) {
-    throw new HttpError(429, "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.");
-  }
+  if (count > max) throw new HttpError(429, "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.");
 }

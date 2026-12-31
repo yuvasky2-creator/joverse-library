@@ -1,22 +1,27 @@
 import React, { useEffect, useSyncExternalStore } from "react";
-import { SITE } from "../../shared/content";
+import { SITE_URL } from "../../shared/content";
 import { transition } from "./motion";
 
-/** Link lama memakai hash (#pricing). Arahkan ke halaman baru. */
+/** Link dari versi website sebelumnya diarahkan ke halaman yang sekarang. */
 const OLD_HASHES: Record<string, string> = {
-  "#pricing": "/pricelist",
+  "#pricing": "/layanan",
   "#gallery": "/galeri",
   "#portofolio": "/portofolio",
   "#admin": "/admin",
   "#bypass": "/",
   "#editor": "/",
-  "#about": "/",
+  "#about": "/tentang",
   "#docs": "/",
+  "#order": "/kontak",
 };
 const OLD_PATHS: Record<string, string> = {
-  "/pricing": "/pricelist",
+  "/pricing": "/layanan",
+  "/pricelist": "/layanan",
+  "/services": "/layanan",
   "/gallery": "/galeri",
   "/portfolio": "/portofolio",
+  "/about": "/tentang",
+  "/contact": "/kontak",
 };
 
 const listeners = new Set<() => void>();
@@ -24,9 +29,10 @@ const emit = () => listeners.forEach((fn) => fn());
 window.addEventListener("popstate", emit);
 
 function redirectOldLinks() {
-  const target =
-    OLD_HASHES[location.hash] ?? OLD_PATHS[location.pathname.replace(/\/$/, "").toLowerCase()];
-  if (target) history.replaceState(null, "", target);
+  const path = location.pathname.replace(/\/$/, "").toLowerCase();
+  if (path === "" && OLD_HASHES[location.hash]) return history.replaceState(null, "", OLD_HASHES[location.hash]);
+  if (OLD_PATHS[path]) return history.replaceState(null, "", OLD_PATHS[path] + location.hash);
+  if (path.startsWith("/portofolio/pf-")) history.replaceState(null, "", path.replace("/pf-", "/"));
 }
 redirectOldLinks();
 window.addEventListener("hashchange", () => {
@@ -61,8 +67,10 @@ export function navigate(to: string) {
   if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "instant" }), 80);
 }
 
-export const Link: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> = ({
+/** morph: gambar di dalam link membesar menjadi gambar sampul halaman tujuan. */
+export const Link: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; morph?: boolean }> = ({
   onClick,
+  morph,
   ...props
 }) => (
   <a
@@ -71,6 +79,7 @@ export const Link: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement> & { hr
       onClick?.(e);
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
+      if (morph) e.currentTarget.querySelector("img")?.style.setProperty("view-transition-name", "cover");
       navigate(props.href);
     }}
   />
@@ -87,7 +96,7 @@ export function usePageMeta(title: string, description: string, index = true) {
       canonical.rel = "canonical";
       document.head.append(canonical);
     }
-    canonical.href = SITE.url + (location.pathname.replace(/\/$/, "") || "/");
+    canonical.href = SITE_URL + (location.pathname.replace(/\/$/, "") || "/");
 
     if (index) return;
     const robots = document.createElement("meta");

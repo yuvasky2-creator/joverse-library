@@ -1,26 +1,42 @@
-/** Batas isi request Vercel 4,5 MB; sisakan ruang untuk teks album. */
-const MAX_TOTAL_CHARS = 4_000_000;
+import type { Photo } from "../../shared/content";
+import { upload } from "./api";
 
-async function encode(bitmap: ImageBitmap, maxSide: number, quality: number): Promise<string> {
-  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", quality);
-}
+/** Batas isi permintaan server. Foto di bawah ini dikirim utuh. */
+const MAX_BYTES = 4_200_000;
+const MAX_INPUT = 40_000_000;
+export const PHOTO_TYPES = "image/jpeg,image/png,image/webp";
 
-/** Kompres foto sampai muat di jatahnya, jadi album 20 foto pun tetap bisa dikirim. */
-export async function compress(file: File, photoCount: number): Promise<string> {
-  const limit = MAX_TOTAL_CHARS / photoCount;
+/** Foto besar dikecilkan di browser sampai muat, dengan kualitas setinggi mungkin. */
+async function fit(file: File): Promise<Blob> {
+  if (file.size <= MAX_BYTES) return file;
   const bitmap = await createImageBitmap(file);
   try {
-    for (const [side, quality] of [[1920, 0.85], [1600, 0.8], [1280, 0.76], [1080, 0.7], [900, 0.62], [720, 0.55], [560, 0.45]]) {
-      const url = await encode(bitmap, side, quality);
-      if (url.length <= limit) return url;
+    for (const [side, quality] of [[3200, 0.92], [2600, 0.9], [2200, 0.88], [1800, 0.82]]) {
+      const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const pen = canvas.getContext("2d")!;
+      pen.fillStyle = "#fff";
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", quality));
+      if (blob && blob.size <= MAX_BYTES) return blob;
     }
   } finally {
     bitmap.close();
   }
-  throw new Error("Foto terlalu besar.");
+  throw new Error();
+}
+
+/** Mengembalikan alasan penolakan, atau string kosong bila file boleh dicoba. */
+export function rejectReason(file: File): string {
+  if (!PHOTO_TYPES.split(",").includes(file.type)) return `${file.name}: hanya JPG, PNG, atau WebP.`;
+  if (file.size > MAX_INPUT) return `${file.name}: ukurannya lebih dari 40 MB.`;
+  return "";
+}
+
+export async function uploadPhoto(file: File): Promise<Photo> {
+  const body = await fit(file);
+  return (await upload<{ photo: Photo }>("/api/upload", body)).photo;
 }

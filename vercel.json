@@ -1,7 +1,8 @@
 {
   "rewrites": [
     { "source": "/api/auth/discord", "destination": "/api/auth-discord" },
-    { "source": "/api/auth/staff", "destination": "/api/auth-staff" },
+    { "source": "/api/auth/owner", "destination": "/api/auth-owner" },
+    { "source": "/sitemap.xml", "destination": "/api/site?format=sitemap" },
     { "source": "/((?!api/)[^.]*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -10,7 +11,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.rbxcdn.com https://cdn.discordapp.com https://media.discordapp.net; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.rbxcdn.com https://*.public.blob.vercel-storage.com; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         { "key": "Strict-Transport-Security", "value": "max-age=31536000" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },

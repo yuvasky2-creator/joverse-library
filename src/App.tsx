@@ -1,23 +1,24 @@
 import React, { Suspense, lazy, useEffect } from "react";
-import { Footer, Header, PageHead } from "@/components/Layout";
-import { OrderSection } from "@/components/OrderSection";
+import { Footer, Nav } from "@/components/Nav";
+import { PageHead } from "@/components/Text";
 import { ToastProvider } from "@/components/Toast";
 import { watchPointer } from "@/lib/motion";
 import { Link, usePageMeta, usePath } from "@/lib/router";
-import { Gallery } from "@/pages/Gallery";
+import { About } from "@/pages/About";
+import { Contact } from "@/pages/Contact";
+import { Gallery, PostPage } from "@/pages/Gallery";
 import { Home } from "@/pages/Home";
-import { Portfolio } from "@/pages/Portfolio";
-import { Pricing } from "@/pages/Pricing";
-import { ProjectPage } from "@/pages/ProjectPage";
+import { Portfolio, ProjectPage } from "@/pages/Portfolio";
+import { Services } from "@/pages/Services";
 
-const Admin = lazy(() => import("@/pages/Admin"));
+const Admin = lazy(() => import("@/admin/Admin"));
 
 const NotFound: React.FC = () => {
   usePageMeta("Halaman tidak ditemukan | Joverse Studio", "Halaman tidak ditemukan.", false);
   return (
     <>
       <PageHead title="Halaman tidak ditemukan">Alamatnya mungkin salah atau halamannya sudah dipindah.</PageHead>
-      <div className="wrap pb-24">
+      <div className="wrap pb-28">
         <Link href="/" className="btn btn-main">
           Ke beranda
         </Link>
@@ -30,8 +31,9 @@ const PAGES: Record<string, React.ComponentType> = {
   "/": Home,
   "/portofolio": Portfolio,
   "/galeri": Gallery,
-  "/pricelist": Pricing,
-  "/admin": Admin,
+  "/layanan": Services,
+  "/tentang": About,
+  "/kontak": Contact,
 };
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
@@ -52,24 +54,37 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { fai
   }
 }
 
+const Site: React.FC<{ path: string }> = ({ path }) => {
+  const Page = PAGES[path] ?? NotFound;
+  const [, kind, slug] = path.match(/^\/(portofolio|galeri)\/([\w-]+)$/) ?? [];
+  return (
+    <>
+      <a href="#konten" className="btn btn-main fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
+        Langsung ke isi
+      </a>
+      <Nav />
+      <main id="konten" tabIndex={-1} className="min-h-[70svh] outline-none">
+        {kind === "portofolio" ? <ProjectPage key={slug} slug={slug} /> : kind === "galeri" ? <PostPage key={slug} slug={slug} /> : <Page />}
+      </main>
+      <Footer />
+    </>
+  );
+};
+
 export const App: React.FC = () => {
   const path = usePath();
-  const Page = PAGES[path] ?? NotFound;
-  const project = path.match(/^\/portofolio\/([\w-]+)$/)?.[1];
+  const admin = path === "/admin" || path.startsWith("/admin/");
   useEffect(watchPointer, []);
   return (
     <ErrorBoundary>
       <ToastProvider>
-        <div className="flex min-h-screen flex-col pl-[var(--side)] transition-[padding] duration-300">
-          <Header />
-          <main id="konten" tabIndex={-1} className="flex-1 outline-none">
-            <Suspense fallback={<p className="wrap py-32 text-mid">Memuat...</p>}>
-              {project ? <ProjectPage id={project} /> : <Page />}
-            </Suspense>
-            {path !== "/admin" && <OrderSection />}
-          </main>
-          <Footer />
-        </div>
+        {admin ? (
+          <Suspense fallback={<p className="wrap py-32 text-mid">Memuat...</p>}>
+            <Admin path={path} />
+          </Suspense>
+        ) : (
+          <Site path={path} />
+        )}
       </ToastProvider>
     </ErrorBoundary>
   );

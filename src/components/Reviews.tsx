@@ -2,13 +2,13 @@ import React, { useEffect, useState } from "react";
 import { BadgeCheck, Star } from "lucide-react";
 import type { PublicReview } from "../../shared/content";
 import { errorText, post, useData } from "@/lib/api";
-import { LoadError } from "./Layout";
+import { LoadError, SectionHead } from "./Text";
 import { useToast } from "./Toast";
 
 export const Stars: React.FC<{ value: number }> = ({ value }) => (
   <span role="img" aria-label={`${value} dari 5 bintang`} className="flex gap-0.5">
     {[1, 2, 3, 4, 5].map((n) => (
-      <Star key={n} aria-hidden="true" className={`h-4 w-4 ${n <= value ? "fill-text text-text" : "text-white/25"}`} />
+      <Star key={n} aria-hidden="true" className={`h-4 w-4 ${n <= value ? "fill-amber text-amber" : "text-text/25"}`} />
     ))}
   </span>
 );
@@ -26,7 +26,7 @@ const ReviewForm: React.FC<{ onSent: (reviews: PublicReview[]) => void }> = ({ o
 
   useEffect(() => {
     if (!new URLSearchParams(location.search).has("discord")) return;
-    history.replaceState(null, "", "/#ulasan");
+    history.replaceState(null, "", "/tentang#ulasan");
     setError("Login Discord gagal atau dibatalkan. Kamu tetap bisa menulis ulasan dengan nama biasa.");
   }, []);
 
@@ -61,16 +61,16 @@ const ReviewForm: React.FC<{ onSent: (reviews: PublicReview[]) => void }> = ({ o
   };
 
   return (
-    <form onSubmit={submit} className="panel space-y-5 p-6">
-      <h3 className="text-xl tracking-tight">Tulis ulasan</h3>
+    <form onSubmit={submit} className="space-y-5 rounded border border-line bg-panel p-6 lg:p-8">
+      <h3 className="h3">Tulis ulasan</h3>
       <fieldset>
         <legend className="label">Nilai</legend>
         <div className="-ml-2 flex">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-green">
+            <label key={n} className="grid h-11 w-11 cursor-pointer place-items-center rounded-lg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky">
               <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
               <span className="sr-only">{n} bintang</span>
-              <Star aria-hidden="true" className={`h-7 w-7 ${n <= rating ? "fill-text text-text" : "text-white/30"}`} />
+              <Star aria-hidden="true" className={`h-7 w-7 ${n <= rating ? "fill-amber text-amber" : "text-text/30"}`} />
             </label>
           ))}
         </div>
@@ -114,36 +114,39 @@ const ReviewForm: React.FC<{ onSent: (reviews: PublicReview[]) => void }> = ({ o
 };
 
 export const Reviews: React.FC = () => {
-  const { data, error, reload, setData } = useData<{ reviews: PublicReview[] }>("/api/community");
+  const { data, error, reload, setData } = useData<{ reviews: PublicReview[]; open: boolean }>("/api/community");
   const [all, setAll] = useState(false);
   const reviews = data?.reviews ?? [];
   const average = reviews.reduce((sum, r) => sum + r.rating, 0) / (reviews.length || 1);
+  // Tanpa database ulasan tidak bisa disimpan, jadi bagian ini tidak ditampilkan.
+  if (data && !data.open) return null;
 
   return (
     <section id="ulasan" className="section border-t border-line">
-      <div className="wrap grid gap-12 xl:grid-cols-[1fr_23rem]">
-        <div>
-          <h2 className="h2">Kata mereka</h2>
+      <div className="wrap">
+        <SectionHead title="Kata mereka">
           {reviews.length > 0 && (
-            <p className="mt-3 text-mid">
-              Rata-rata {average.toLocaleString("id-ID", { maximumFractionDigits: 1 })} dari 5, {reviews.length} ulasan.
+            <p className="text-mid">
+              Rata-rata {average.toLocaleString("id-ID", { maximumFractionDigits: 1 })} dari 5, {reviews.length} ulasan
             </p>
           )}
-          <div className="mt-8">
+        </SectionHead>
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
+          <div>
             {error && !data ? (
               <LoadError message={error} onRetry={reload} />
             ) : data && reviews.length === 0 ? (
-              <p className="panel p-6 text-lg text-mid">Belum ada ulasan. Pernah order di sini? Ceritakan hasilnya.</p>
+              <p className="h3 max-w-[22em] text-mid">Belum ada ulasan. Pernah order di sini? Ceritakan hasilnya.</p>
             ) : (
-              <ul className="grid gap-4">
+              <ul>
                 {(all ? reviews : reviews.slice(0, 4)).map((r) => (
-                  <li key={r.id} className="panel p-6">
+                  <li key={r.id} className="border-t border-line py-7 first:border-t-0 first:pt-0">
                     <Stars value={r.rating} />
-                    <p className="mt-3 max-w-[62ch] break-words text-lg">{r.comment}</p>
-                    <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-mid">
+                    <p className="lead mt-3 max-w-[52ch] break-words">{r.comment}</p>
+                    <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[0.95rem] text-mid">
                       <strong className="text-text">{r.username}</strong>
                       {r.verified && (
-                        <span className="inline-flex items-center gap-1 text-green">
+                        <span className="inline-flex items-center gap-1 text-sky">
                           <BadgeCheck className="h-4 w-4" aria-hidden="true" /> Terverifikasi
                         </span>
                       )}
@@ -159,9 +162,7 @@ export const Reviews: React.FC = () => {
               </button>
             )}
           </div>
-        </div>
-        <div className="xl:sticky xl:top-8 xl:self-start">
-          <ReviewForm onSent={(next) => setData({ reviews: next })} />
+          <ReviewForm onSent={(next) => setData({ reviews: next, open: true })} />
         </div>
       </div>
     </section>

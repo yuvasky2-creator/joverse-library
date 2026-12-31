@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(message: string, public status = 0) {
+    super(message);
+  }
+}
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -15,7 +19,8 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
       data?.error ||
         (res.status === 413
           ? "Ukuran kiriman terlalu besar."
-          : "Server sedang bermasalah. Coba lagi sebentar lagi.")
+          : "Server sedang bermasalah. Coba lagi sebentar lagi."),
+      res.status
     );
   }
   return data as T;
@@ -30,6 +35,10 @@ export const post = <T>(url: string, body: object = {}) =>
     body: JSON.stringify(body),
   });
 
+/** Kirim satu foto sebagai data biner. */
+export const upload = <T>(url: string, file: Blob) =>
+  request<T>(url, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
+
 export const errorText = (err: unknown) =>
   err instanceof ApiError ? err.message : "Terjadi kesalahan. Coba lagi.";
 
@@ -37,21 +46,20 @@ const memory = new Map<string, unknown>();
 
 /** Ambil data GET dan simpan di memori supaya pindah halaman tidak memuat ulang dari nol. */
 export function useData<T>(url: string) {
-  const [data, setData] = useState<T | null>(() => (memory.get(url) as T) ?? null);
-  const [error, setError] = useState("");
+  const [state, setState] = useState<{ url: string; data: T | null; error: string }>({ url, data: null, error: "" });
+  const current = state.url === url ? state : null;
 
   const store = useCallback(
-    (next: T) => {
-      memory.set(url, next);
-      setData(next);
+    (data: T) => {
+      memory.set(url, data);
+      setState({ url, data, error: "" });
     },
     [url]
   );
   const reload = useCallback(() => {
-    setError("");
-    get<T>(url).then(store, (err) => setError(errorText(err)));
+    get<T>(url).then(store, (err) => setState({ url, data: (memory.get(url) as T) ?? null, error: errorText(err) }));
   }, [url, store]);
 
   useEffect(reload, [reload]);
-  return { data, error, reload, setData: store };
+  return { data: current?.data ?? (memory.get(url) as T | undefined) ?? null, error: current?.error ?? "", reload, setData: store };
 }

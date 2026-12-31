@@ -1,189 +1,161 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Pause, Play } from "lucide-react";
-import { MAP_CATEGORIES } from "../../shared/content";
-import type { MapCategory, Service } from "../../shared/content";
-import { priceRange, rupiah } from "@/lib/format";
+import { ArrowRight } from "lucide-react";
+import poster from "@/assets/world/hero.webp";
+import posterTall from "@/assets/world/hero-tall.webp";
+import { useProjects, useSite } from "@/lib/data";
+import { compact } from "@/lib/format";
 import { reducedMotion } from "@/lib/motion";
-import { RENDERS } from "@/lib/renders";
 import { Link } from "@/lib/router";
-import type { Diorama } from "@/three/diorama";
-import { SplitText } from "./SplitText";
+import type { World } from "@/three/world";
+import { SplitText } from "./Text";
 
-const TOUR_MS = 6500;
-
-/** 3D hanya dimuat bila perangkat dan pengaturan pengunjung mendukung. */
-function wants3d(): boolean {
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (reducedMotion() || nav.connection?.saveData || (nav.deviceMemory ?? 8) < 3) return false;
-  return Boolean(document.createElement("canvas").getContext("webgl2"));
+/** Perangkat hemat data atau sangat lemah cukup memakai gambar diam. */
+function canRun3D(): boolean {
+  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  if (reducedMotion() || device.connection?.saveData || (device.deviceMemory ?? 8) < 3) return false;
+  const probe = document.createElement("canvas").getContext("webgl2");
+  probe?.getExtension("WEBGL_lose_context")?.loseContext();
+  return Boolean(probe);
 }
 
-/** Posisi maket di dalam kanvas: kanan di desktop, bagian atas di HP. */
-function framing(el: HTMLElement) {
-  const aspect = el.clientWidth / Math.max(1, el.clientHeight);
-  return innerWidth >= 1024
-    ? { x: 0.715, y: 0.47, zoom: Math.min(0.98, aspect * 0.54) }
-    : { x: 0.5, y: innerWidth >= 640 ? 0.34 : 0.31, zoom: Math.min(0.72, aspect * 0.94) };
-}
-
-export const Hero: React.FC<{ services: Service[] }> = ({ services }) => {
-  const section = useRef<HTMLElement>(null);
+const WorldCanvas: React.FC<{ section: React.RefObject<HTMLElement> }> = ({ section }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const diorama = useRef<Diorama>();
-  const tabs = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const [touring, setTouring] = useState(() => !reducedMotion());
-  const [visible, setVisible] = useState(true);
-  const [live, setLive] = useState(false);
-  const shown = useRef<MapCategory>(MAP_CATEGORIES[0]);
-
-  const category = MAP_CATEGORIES[index];
-  const service = services.find((s) => s.title === category);
-  const from = priceRange(service?.fullRange)?.[0];
+  const [state, setState] = useState<"wait" | "on" | "off">(() => (canRun3D() ? "wait" : "off"));
 
   useEffect(() => {
-    if (!wants3d()) return;
-    let cancelled = false;
-    let cleanup = () => {};
+    const el = canvas.current;
+    if (!el) return;
+    let world: World | undefined;
+    let stopped = false;
+    const cleanups: (() => void)[] = [];
+
     const start = async () => {
-      const { createDiorama } = await import("@/three/diorama");
-      if (cancelled || !canvas.current || !section.current) return;
-      let scene: Diorama;
-      try {
-        scene = createDiorama(canvas.current, {
-          category: shown.current,
-          center: () => framing(section.current ?? document.body),
-          maxPixelRatio: innerWidth < 1024 ? 1.5 : 1.75,
-          onReady: () => setLive(true),
-          onTooSlow: () => setLive(false),
-        });
-      } catch {
-        return; // WebGL gagal dibuat: gambar statis tetap tampil.
-      }
-      diorama.current = scene;
-      const onScroll = () => scene.setScroll(Math.min(1, scrollY / innerHeight));
-      const resizer = new ResizeObserver(scene.resize);
-      const watcher = new IntersectionObserver(([entry]) => {
-        scene.setRunning(entry.isIntersecting && !document.hidden);
+      const { createWorld } = await import("@/three/world");
+      if (stopped) return;
+      world = createWorld(el, {
+        onReady: () => setState("on"),
+        onTooSlow: () => {
+          world?.setRunning(false);
+          setState("off");
+        },
       });
-      const onVisibility = () => scene.setRunning(!document.hidden && scrollY < innerHeight);
-      resizer.observe(canvas.current);
-      watcher.observe(section.current);
-      addEventListener("scroll", onScroll, { passive: true });
-      document.addEventListener("visibilitychange", onVisibility);
-      cleanup = () => {
-        resizer.disconnect();
-        watcher.disconnect();
-        removeEventListener("scroll", onScroll);
-        document.removeEventListener("visibilitychange", onVisibility);
-        diorama.current = undefined;
-        scene.dispose();
+      const phone = matchMedia("(max-width: 767px)").matches;
+      const resize = new ResizeObserver(() =>
+        world?.resize(el.clientWidth, el.clientHeight, Math.min(devicePixelRatio, phone ? 1.4 : 1.6))
+      );
+      resize.observe(el);
+
+      const onScroll = () => {
+        const box = section.current!;
+        world?.setScroll(Math.min(1, Math.max(0, scrollY / Math.max(1, box.offsetHeight - innerHeight))));
       };
+      const onPointer = (e: PointerEvent) => {
+        if (e.pointerType === "mouse") world?.setPointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+      };
+      addEventListener("scroll", onScroll, { passive: true });
+      addEventListener("pointermove", onPointer, { passive: true });
+      onScroll();
+
+      // Berhenti menggambar saat hero tidak terlihat atau tab tidak aktif.
+      let visible = true;
+      const update = () => world?.setRunning(visible && !document.hidden);
+      const watch = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+      });
+      watch.observe(el);
+      document.addEventListener("visibilitychange", update);
+      cleanups.push(() => {
+        resize.disconnect();
+        watch.disconnect();
+        removeEventListener("scroll", onScroll);
+        removeEventListener("pointermove", onPointer);
+        document.removeEventListener("visibilitychange", update);
+      });
     };
-    // Teks dan gambar utama tampil dulu, baru 3D dimuat.
-    const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 400));
-    idle(() => void start().catch(() => {}));
+    // Teks dan gambar diam tampil dulu, baru 3D dimuat.
+    const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
+    idle(() => {
+      if (!stopped) start().catch(() => setState("off"));
+    });
     return () => {
-      cancelled = true;
-      cleanup();
+      stopped = true;
+      cleanups.forEach((fn) => fn());
+      world?.dispose();
     };
-  }, []);
+  }, [section]);
+
+  if (state === "off") {
+    return (
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcSet={posterTall} />
+        <img src={poster} alt="" width={1600} height={900} />
+      </picture>
+    );
+  }
+  return <canvas ref={canvas} aria-hidden="true" className={state === "on" ? "on" : ""} />;
+};
+
+export const Hero: React.FC = () => {
+  const section = useRef<HTMLElement>(null);
+  const { data, error } = useSite();
+  const projects = useProjects().data?.projects ?? [];
+  const settings = data?.settings;
+  const title = settings?.heroTitle ?? (error ? "Joverse Studio" : "");
+  const released = projects.filter((p) => p.released);
+  const visits = released.reduce((sum, p) => sum + (p.live?.visits ?? 0), 0);
 
   useEffect(() => {
-    const watcher = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.35 });
-    if (section.current) watcher.observe(section.current);
-    return () => watcher.disconnect();
+    if (reducedMotion()) return;
+    const el = section.current!;
+    const update = () => {
+      const p = Math.min(1, Math.max(0, scrollY / Math.max(1, el.offsetHeight - innerHeight)));
+      el.style.setProperty("--p", p.toFixed(4));
+      el.dataset.end = String(p > 0.55);
+    };
+    addEventListener("scroll", update, { passive: true });
+    update();
+    return () => removeEventListener("scroll", update);
   }, []);
-
-  useEffect(() => {
-    if (shown.current !== category) diorama.current?.show(category);
-    shown.current = category;
-    // Geser deretan tab saja, tanpa menggerakkan halaman.
-    const strip = tabs.current;
-    const tab = strip?.children[index] as HTMLElement | undefined;
-    if (strip && tab) strip.scrollTo({ left: tab.offsetLeft - 20, behavior: reducedMotion() ? "instant" : "smooth" });
-  }, [category, index]);
-
-  const next = () => setIndex((i) => (i + 1) % MAP_CATEGORIES.length);
 
   return (
-    <section
-      ref={section}
-      data-live={live}
-      className="stage relative isolate flex min-h-[max(42rem,100svh)] flex-col justify-end overflow-hidden"
-    >
-      <img
-        src={RENDERS[category]}
-        alt=""
-        width={1100}
-        height={900}
-        fetchPriority="high"
-        className="still absolute left-1/2 top-[5.5rem] -z-10 w-[min(118vw,40rem)] max-w-none -translate-x-1/2 lg:left-[71.5%] lg:top-[47%] lg:w-[min(calc(var(--cw)*0.58),62rem)] lg:-translate-y-1/2"
-      />
-      <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-bg/95 via-bg/75 to-transparent lg:inset-y-0 lg:right-auto lg:h-full lg:w-[62%] lg:bg-gradient-to-r lg:from-bg/80 lg:via-bg/45" />
-
-      <div className="wrap pointer-events-none relative pb-7 lg:my-auto lg:pb-6 lg:pt-10">
-        <h1 className="h1 max-w-[8.6em]">
-          <SplitText>Map Roblox, dibangun blok demi blok.</SplitText>
-        </h1>
-        <p className="enter mt-5 max-w-[38ch] text-[1.05rem] leading-relaxed text-text/85 lg:text-lg">
-          Joverse Studio merancang map ekspedisi, hangout, horor, sampai club, dari terrain sampai sistemnya.
-        </p>
-        <div className="enter pointer-events-auto mt-7 flex flex-wrap gap-3" style={{ "--i": 1 } as React.CSSProperties}>
-          <Link href="/portofolio" data-magnetic className="btn btn-main">
-            Lihat portofolio
-          </Link>
-          <Link href="/pricelist" data-magnetic className="btn btn-line">
-            Lihat layanan
-          </Link>
-        </div>
-      </div>
-
-      <div
-        className="enter panel wrap relative mb-4 overflow-hidden lg:mb-6"
-        style={{ "--i": 2, "--tour": `${TOUR_MS}ms` } as React.CSSProperties}
-        data-paused={!visible}
-      >
-        <div className="flex items-center gap-3 px-5">
-          <div ref={tabs} role="group" aria-label="Jenis map pada maket 3D" className="rail relative flex flex-1 gap-6 lg:gap-7">
-            {MAP_CATEGORIES.map((name, i) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={i === index}
-                onClick={() => {
-                  setTouring(false);
-                  setIndex(i);
-                }}
-                className="relative min-h-[4rem] shrink-0 whitespace-nowrap font-display text-[0.95rem] font-semibold text-mid transition-colors hover:text-text aria-pressed:text-text"
-              >
-                {name.replace("Map ", "")}
-                {i === index && (
-                  <span
-                    key={String(touring)}
-                    onAnimationEnd={touring ? next : undefined}
-                    className={`absolute inset-x-0 top-0 h-[3px] origin-left bg-green ${touring ? "tab-fill" : ""}`}
-                  />
+    <div className={reducedMotion() ? "no-motion" : ""}>
+      <section ref={section} className="hero group/hero" aria-label="Joverse Studio">
+        <div className="hero-stage">
+          <WorldCanvas section={section} />
+          <div className="hero-shade" />
+          <div className="relative flex h-full min-h-[inherit] flex-col justify-end">
+            <div className="hero-text wrap pb-28 pt-28 group-data-[end=true]/hero:invisible lg:pb-36">
+              <h1 className="h-hero min-h-[2.9em] max-w-[11.5em] content-end sm:min-h-[1.96em]">{title && <SplitText>{title}</SplitText>}</h1>
+              <div className="mt-6 flex min-h-[9.5rem] flex-col justify-start gap-x-12 gap-y-6 sm:min-h-[8.5rem] lg:min-h-[4rem] lg:flex-row lg:items-center">
+                {title && (
+                  <>
+                    <p className="lead enter max-w-[40ch] text-text/85">{settings?.heroText}</p>
+                    <div className="enter flex gap-3" style={{ "--i": 1 } as React.CSSProperties}>
+                      <Link href="/portofolio" data-magnetic className="btn btn-main flex-1 whitespace-nowrap !px-5 sm:flex-none">
+                        Lihat portofolio
+                      </Link>
+                      <Link href="/layanan" data-magnetic className="btn btn-line flex-1 whitespace-nowrap bg-ink/40 !px-5 sm:flex-none">
+                        Layanan kami
+                      </Link>
+                    </div>
+                  </>
                 )}
-              </button>
-            ))}
+              </div>
+            </div>
           </div>
-          <button
-            type="button"
-            className="grid h-11 w-11 shrink-0 place-items-center text-mid hover:text-text motion-reduce:hidden"
-            aria-label={touring ? "Hentikan pergantian otomatis" : "Putar pergantian otomatis"}
-            onClick={() => setTouring(!touring)}
-          >
-            {touring ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          </button>
-          {service && from && (
-            <Link href={`/pricelist#${service.id}`} className="link hidden shrink-0 md:inline-flex lg:hidden xl:inline-flex">
-              {category} dari {rupiah(from)} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+          {!reducedMotion() && released.length > 0 && (
+            <div className="hero-end wrap invisible absolute inset-x-0 bottom-28 group-data-[end=true]/hero:visible lg:bottom-36">
+              <p className="h2 max-w-[13em] font-bold leading-[1.04] tracking-tight [font-stretch:125%]">
+                {released.length} map sudah rilis{visits > 0 && `, dikunjungi ${compact(visits)} kali`} di Roblox.
+              </p>
+              <Link href="/portofolio" className="link mt-4">
+                Jelajahi map-nya <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            </div>
           )}
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };

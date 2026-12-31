@@ -64,7 +64,7 @@ export default api(async (req, res) => {
     clearSessionCookie(req, res, OAUTH_STATE_COOKIE);
     const code = first(req.query.code);
     if (!configured || !code || !saved || saved.state !== first(req.query.state)) {
-      return res.redirect(302, "/?discord=gagal#ulasan");
+      return res.redirect(302, "/tentang?discord=gagal#ulasan");
     }
 
     try {
@@ -94,9 +94,9 @@ export default api(async (req, res) => {
         exp: Date.now() + MAX_AGE_SEC * 1000,
       };
       setSignedCookie(req, res, DISCORD_SESSION_COOKIE, session, MAX_AGE_SEC);
-      return res.redirect(302, "/#ulasan");
+      return res.redirect(302, "/tentang#ulasan");
     } catch {
-      return res.redirect(302, "/?discord=gagal#ulasan");
+      return res.redirect(302, "/tentang?discord=gagal#ulasan");
     }
   }
 
