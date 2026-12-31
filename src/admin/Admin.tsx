@@ -375,7 +375,7 @@ const Shell: React.FC<{ path: string; owner: string; onLogout: () => void }> = (
       <div className="min-w-0">
         <header className="flex min-h-[4rem] flex-wrap items-center justify-end gap-x-3 border-b border-line bg-white px-5 lg:px-9">
           <span className="mr-auto min-w-0 truncate text-mid">
-            Masuk sebagai <strong className="text-text">{owner}</strong>
+            <span className="max-sm:hidden">Masuk sebagai </span><strong className="text-text">{owner}</strong>
           </span>
           <a href="/" target="_blank" rel="noopener" className="link">
             <ExternalLink className="h-4 w-4" aria-hidden="true" /> Lihat website

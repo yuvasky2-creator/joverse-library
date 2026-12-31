@@ -43,6 +43,7 @@ export const Gallery: React.FC = () => {
     <>
       <PageHead title="Galeri">Foto karya studio: map, lingkungan, model 3D, dan aset. Buka satu karya untuk melihat semua fotonya.</PageHead>
       <div className="wrap pb-28">
+        <h2 className="sr-only">Daftar karya</h2>
         <div role="group" aria-label="Saring kategori" className="mb-12 flex flex-wrap gap-2">
           {["", ...GALLERY_CATEGORIES].map((c) => (
             <button key={c} type="button" className="chip" aria-pressed={category === c} onClick={() => setCategory(c)}>

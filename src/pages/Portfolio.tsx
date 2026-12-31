@@ -30,6 +30,7 @@ export const Portfolio: React.FC = () => {
     <>
       <PageHead title="Portofolio">Setiap project bisa dibuka untuk melihat foto dan detail pengerjaannya. Angka kunjungan diambil langsung dari Roblox.</PageHead>
       <div className="wrap pb-28">
+        <h2 className="sr-only">Daftar karya</h2>
         {categories.length > 1 && (
           <div role="group" aria-label="Saring kategori" className="mb-12 flex flex-wrap gap-2">
             {["", ...categories].map((c) => (

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ExternalLink, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { ExternalLink, Eye, EyeOff, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import type { AdminProject } from "../../shared/content";
 import { PhotoEditor } from "./PhotoEditor";
 import { Badge, Confirm, Empty, Facts, FormModal, Head, IconButton, move, MoveButtons, Switch, Text, useAdmin } from "./ui";
@@ -115,13 +115,12 @@ export const Projects: React.FC = () => {
                   </td>
                   <td data-actions>
                     <span className="flex items-center justify-end">
-                      <button
-                        type="button"
-                        className="btn btn-line btn-sm mr-1"
+                      <IconButton
+                        label={`${p.published ? "Jadikan draf" : "Tayangkan"} ${p.title}`}
                         onClick={() => act("flag_project", { id: p.id, flag: "published", value: !p.published }, p.published ? "Project jadi draf." : "Project tayang.")}
                       >
-                        {p.published ? "Jadikan draf" : "Tayangkan"}
-                      </button>
+                        {p.published ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      </IconButton>
                       <IconButton
                         label={p.featured ? `Batalkan unggulan ${p.title}` : `Jadikan unggulan ${p.title}`}
                         aria-pressed={p.featured}

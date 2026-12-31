@@ -191,8 +191,8 @@ export const Pricelist: React.FC = () => {
           const list = data.services.filter((s) => s.categoryId === c.id);
           return (
             <section key={c.id} aria-label={c.name}>
-              <div className="mb-2 flex flex-wrap items-center gap-x-2">
-                <h2 className="mr-auto text-xl">{c.name}</h2>
+              <div className="mb-2 flex items-center">
+                <h2 className="mr-auto min-w-0 text-xl">{c.name}</h2>
                 <MoveButtons
                   name={`kategori ${c.name}`}
                   index={ci}

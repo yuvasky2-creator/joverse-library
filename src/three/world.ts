@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BackSide, BoxGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, FogExp2,
+  AdditiveBlending, BackSide, BoxGeometry, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, FogExp2,
   Group, HemisphereLight, InstancedBufferAttribute, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PCFSoftShadowMap, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, Scene, ShaderMaterial, SphereGeometry,
   SRGBColorSpace, ACESFilmicToneMapping, Vector2, Vector3, WebGLRenderer,
@@ -376,7 +376,7 @@ export function createWorld(canvas: HTMLCanvasElement, options: WorldOptions = {
 
   /* Laut */
   const sea = new Mesh(
-    new PlaneGeometry(600, 600).rotateX(-Math.PI / 2),
+    new CircleGeometry(340, 96).rotateX(-Math.PI / 2),
     new ShaderMaterial({
       uniforms: {
         uTime: shared.uTime,

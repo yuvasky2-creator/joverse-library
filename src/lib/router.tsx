@@ -8,8 +8,6 @@ const OLD_HASHES: Record<string, string> = {
   "#gallery": "/galeri",
   "#portofolio": "/portofolio",
   "#admin": "/admin",
-  "#bypass": "/",
-  "#editor": "/",
   "#about": "/tentang",
   "#docs": "/",
   "#order": "/kontak",

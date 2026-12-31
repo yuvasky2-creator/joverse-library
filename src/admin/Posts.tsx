@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { GALLERY_CATEGORIES } from "../../shared/content";
 import type { AdminPost } from "../../shared/content";
 import { PhotoEditor } from "./PhotoEditor";
@@ -68,7 +68,7 @@ export const Posts: React.FC = () => {
                   <th>Postingan</th>
                   <th>Kategori</th>
                   <th>Foto</th>
-                  <th>Tanggal</th>
+                  <th className="max-xl:hidden">Tanggal</th>
                   <th>Status</th>
                   <th>
                     <span className="sr-only">Aksi</span>
@@ -90,19 +90,18 @@ export const Posts: React.FC = () => {
                       <td data-label="Foto" className="tabular-nums">
                         {p.photos.length}
                       </td>
-                      <td data-label="Tanggal">{new Date(p.createdAt).toLocaleDateString("id-ID", { dateStyle: "medium" })}</td>
+                      <td data-label="Tanggal" className="whitespace-nowrap max-xl:!hidden">{new Date(p.createdAt).toLocaleDateString("id-ID", { dateStyle: "medium" })}</td>
                       <td data-label="Status">
                         <Badge tone={p.published ? "on" : "off"}>{p.published ? "Tayang" : "Draf"}</Badge>
                       </td>
                       <td data-actions>
                         <span className="flex items-center justify-end">
-                          <button
-                            type="button"
-                            className="btn btn-line btn-sm mr-1"
+                          <IconButton
+                            label={`${p.published ? "Sembunyikan" : "Tayangkan"} ${p.title}`}
                             onClick={() => act("publish_post", { id: p.id, published: !p.published }, p.published ? "Postingan disembunyikan." : "Postingan tayang.")}
                           >
-                            {p.published ? "Sembunyikan" : "Tayangkan"}
-                          </button>
+                            {p.published ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                          </IconButton>
                           <a
                             href={`/galeri/${p.slug}${p.published ? "" : "?pratinjau=1"}`}
                             target="_blank"
