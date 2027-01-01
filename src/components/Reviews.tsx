@@ -61,7 +61,7 @@ const ReviewForm: React.FC<{ onSent: (reviews: PublicReview[]) => void }> = ({ o
   };
 
   return (
-    <form onSubmit={submit} className="space-y-5 rounded border border-line bg-panel p-6 lg:p-8">
+    <form onSubmit={submit} className="panel space-y-5 self-start p-6 lg:p-8">
       <h3 className="h3">Tulis ulasan</h3>
       <fieldset>
         <legend className="label">Nilai</legend>
@@ -122,7 +122,7 @@ export const Reviews: React.FC = () => {
   if (data && !data.open) return null;
 
   return (
-    <section id="ulasan" className="section border-t border-line">
+    <section id="ulasan" className="section">
       <div className="wrap">
         <SectionHead title="Kata mereka">
           {reviews.length > 0 && (
@@ -131,16 +131,16 @@ export const Reviews: React.FC = () => {
             </p>
           )}
         </SectionHead>
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
           <div>
             {error && !data ? (
               <LoadError message={error} onRetry={reload} />
             ) : data && reviews.length === 0 ? (
               <p className="h3 max-w-[22em] text-mid">Belum ada ulasan. Pernah order di sini? Ceritakan hasilnya.</p>
             ) : (
-              <ul>
+              <ul className="grid gap-4">
                 {(all ? reviews : reviews.slice(0, 4)).map((r) => (
-                  <li key={r.id} className="border-t border-line py-7 first:border-t-0 first:pt-0">
+                  <li key={r.id} className="panel p-6">
                     <Stars value={r.rating} />
                     <p className="lead mt-3 max-w-[52ch] break-words">{r.comment}</p>
                     <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[0.95rem] text-mid">

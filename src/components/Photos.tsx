@@ -145,7 +145,7 @@ export const PhotoStory: React.FC<{ photos: Photo[]; title: string }> = ({ photo
             return (
               <figure key={photo.id} className={`min-w-0 ${alone ? "mx-auto w-full max-w-2xl" : ""}`} style={{ flex: alone ? undefined : `${ratio} 1 0%` }}>
                 <button type="button" data-photo={at} onClick={() => show(at)} aria-label={`Buka foto ${at + 1}${photo.caption ? `: ${photo.caption}` : ""}`} className="group block w-full cursor-zoom-in">
-                  <span className="shot unveil" style={{ aspectRatio: `${ratio}` }}>
+                  <span className="shot" style={{ aspectRatio: `${ratio}` }}>
                     <img
                       {...imageProps(photo, row.length === 1 ? "100vw" : `(min-width: 640px) ${Math.round(100 / row.length)}vw, 100vw`)}
                       alt={photo.caption || `${title}, foto ${at + 1}`}

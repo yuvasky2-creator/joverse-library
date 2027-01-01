@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Project } from "../../shared/content";
 import { PhotoStory } from "@/components/Photos";
 import { Picture, ProjectTile } from "@/components/Project";
@@ -9,14 +9,6 @@ import { useProjects } from "@/lib/data";
 import { compact } from "@/lib/format";
 import { transition } from "@/lib/motion";
 import { Link, usePageMeta } from "@/lib/router";
-
-const RHYTHM = [
-  { place: "lg:col-span-12", shape: "aspect-video lg:aspect-[21/9]", sizes: "92vw" },
-  { place: "lg:col-span-5", shape: "aspect-[4/3]", sizes: "(min-width: 1024px) 40vw, 92vw" },
-  { place: "lg:col-span-7 lg:pt-40", shape: "aspect-video", sizes: "(min-width: 1024px) 56vw, 92vw" },
-  { place: "lg:col-span-7", shape: "aspect-video", sizes: "(min-width: 1024px) 56vw, 92vw" },
-  { place: "lg:col-span-5 lg:pt-40", shape: "aspect-[4/3]", sizes: "(min-width: 1024px) 40vw, 92vw" },
-];
 
 export const Portfolio: React.FC = () => {
   usePageMeta("Portofolio Map Roblox | Joverse Studio", "Project map Roblox yang dikerjakan Joverse Studio, lengkap dengan data kunjungan langsung dari Roblox.");
@@ -32,7 +24,7 @@ export const Portfolio: React.FC = () => {
       <div className="wrap pb-28">
         <h2 className="sr-only">Daftar karya</h2>
         {categories.length > 1 && (
-          <div role="group" aria-label="Saring kategori" className="mb-12 flex flex-wrap gap-2">
+          <div role="group" aria-label="Saring kategori" className="mb-8 flex flex-wrap gap-2">
             {["", ...categories].map((c) => (
               <button key={c} type="button" className="chip" aria-pressed={filter === c} onClick={() => transition(() => setFilter(c))}>
                 {c || "Semua"}
@@ -43,18 +35,17 @@ export const Portfolio: React.FC = () => {
         {error && !data ? (
           <LoadError message={error} onRetry={reload} />
         ) : !data ? (
-          <div className="skeleton aspect-video lg:aspect-[21/9]" />
+          <div className="skeleton h-96" />
         ) : all.length === 0 ? (
-          <div className="blocks rounded p-8 lg:p-14">
+          <div className="panel p-8">
             <h2 className="h2 max-w-[14em]">Project pertama sedang disiapkan</h2>
             <p className="mt-4 text-text/80">Halaman ini terisi begitu studio menayangkannya.</p>
           </div>
         ) : (
-          <div className="grid gap-x-10 gap-y-20 lg:grid-cols-12 lg:gap-y-28">
-            {shown.map((p, i) => {
-              const spot = RHYTHM[i % RHYTHM.length];
-              return <ProjectTile key={p.slug} project={p} big={i % 5 === 0} eager={i === 0} className={spot.place} shape={spot.shape} sizes={spot.sizes} />;
-            })}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((p, i) => (
+              <ProjectTile key={p.slug} project={p} eager={i < 3} />
+            ))}
           </div>
         )}
       </div>
@@ -98,35 +89,32 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   return (
     <article>
-      <header className="relative isolate overflow-hidden pt-[44svh] lg:pt-[62svh]">
-        <div className="absolute inset-x-0 top-0 -z-20 h-[56svh] lg:h-[82svh] [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
-          <Picture photo={p.cover} alt="" sizes="100vw" eager cover />
+      <header className="wrap pt-28 lg:pt-32">
+        <div className="shot aspect-video lg:aspect-[21/9]">
+          <Picture photo={p.cover} alt="" category={p.category} sizes="(min-width: 1280px) 76rem, 92vw" eager cover />
         </div>
-        <div className="absolute inset-x-0 top-0 -z-10 h-[57svh] bg-gradient-to-t from-ink via-ink/30 via-45% to-ink/25 lg:h-[83svh]" />
-        <div className="wrap pb-6">
-          {preview && full && !full.published && <p className="mb-4 inline-block rounded bg-amber px-3 py-1 font-semibold text-ink">Pratinjau draf</p>}
-          <h1 className="h1 max-w-[11em] break-words">
-            <SplitText>{p.title}</SplitText>
-          </h1>
-          <p className="lead enter mt-6 max-w-[54ch] text-text/90">{p.description}</p>
-        </div>
+        {preview && full && !full.published && <p className="mt-6 inline-block rounded bg-amber px-3 py-1 font-semibold text-ink">Pratinjau draf</p>}
+        <h1 className="h1 mt-8 max-w-[18em] break-words">
+          <SplitText>{p.title}</SplitText>
+        </h1>
+        <p className="lead enter mt-4 max-w-[60ch] text-mid">{p.description}</p>
       </header>
 
-      <div className="wrap grid gap-x-16 gap-y-12 py-16 lg:grid-cols-[1.5fr_1fr] lg:py-24">
+      <div className="wrap grid gap-x-16 gap-y-10 py-10 lg:grid-cols-[1.5fr_1fr] lg:py-14">
         <div>
           <h2 className="h3">Pengerjaan</h2>
-          <p className="lead mt-4 max-w-[58ch] whitespace-pre-line text-text/85">
+          <p className="mt-3 max-w-[62ch] whitespace-pre-line text-mid">
             {full?.development || `Kategori ${p.category.toLowerCase()} yang ${p.released ? "sudah bisa dimainkan di Roblox" : "masih dikerjakan studio"}.`}
           </p>
           {p.link && (
-            <a href={p.link} target="_blank" rel="noopener noreferrer" data-magnetic className="btn btn-main mt-8">
-              {roblox ? "Mainkan di Roblox" : "Buka project"} <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+            <a href={p.link} target="_blank" rel="noopener noreferrer" className="btn btn-main mt-7">
+              {roblox ? "Mainkan di Roblox" : "Buka project"} <ArrowUpRight aria-hidden="true" />
             </a>
           )}
         </div>
-        <dl className="self-start border-t border-line">
+        <dl className="panel self-start px-5 py-2">
           {facts.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-6 border-b border-line py-3.5">
+            <div key={label} className="flex justify-between gap-6 border-t border-line py-3.5 first:border-t-0">
               <dt className="text-mid">{label}</dt>
               <dd className="text-right font-semibold tabular-nums">{value}</dd>
             </div>
@@ -141,14 +129,15 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
       )}
 
       {full?.next && (
-        <Link href={`/portofolio/${full.next.slug}`} className="silver group block">
-          <span className="wrap flex min-h-[16rem] flex-col justify-center py-14 lg:min-h-[22rem]">
-            <span className="text-mid">Project berikutnya</span>
-            <span className="h1 big mt-2 block max-w-[12em] break-words transition-transform duration-700 [transition-timing-function:var(--out)] group-hover:translate-x-4">
-              {full.next.title}
+        <div className="wrap pb-20 lg:pb-28">
+          <Link href={`/portofolio/${full.next.slug}`} className="panel group flex items-center justify-between gap-6 p-6 lg:p-9">
+            <span>
+              <span className="text-mid">Project berikutnya</span>
+              <span className="h2 mt-1 block break-words font-bold">{full.next.title}</span>
             </span>
-          </span>
-        </Link>
+            <ArrowRight className="go h-6 w-6 shrink-0 text-sky" aria-hidden="true" />
+          </Link>
+        </div>
       )}
     </article>
   );

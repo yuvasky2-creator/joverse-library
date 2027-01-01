@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#060b18",
+        ink: "#060914",
         panel: "#0e1730",
         raised: "#16213f",
         line: "rgb(var(--line) / var(--line-a))",
@@ -12,13 +12,12 @@ export default {
         mid: "rgb(var(--mid) / <alpha-value>)",
         blue: "#2b5cff",
         sky: "rgb(var(--sky) / <alpha-value>)",
-        silver: "#dfe5f0",
         amber: "#ffb35c",
         red: "#ff8f8f",
         green: "#6fe0ae",
       },
       fontFamily: { sans: ["Archivo", "system-ui", "sans-serif"] },
-      borderRadius: { DEFAULT: "4px", lg: "8px" },
+      borderRadius: { DEFAULT: "10px", lg: "18px" },
     },
   },
   plugins: [],

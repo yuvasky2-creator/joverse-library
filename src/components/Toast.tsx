@@ -32,7 +32,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {...{ popover: "manual" }}
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-24 top-auto z-50 m-0 w-full justify-center border-0 bg-transparent px-5 text-text [&:popover-open]:flex"
+        className="pointer-events-none fixed inset-x-0 bottom-6 top-auto z-50 m-0 w-full justify-center border-0 bg-transparent px-5 text-text [&:popover-open]:flex"
       >
         {toast && (
           <p

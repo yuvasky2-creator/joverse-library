@@ -1,8 +1,7 @@
-import React, { Suspense, lazy, useEffect } from "react";
+import React, { Suspense, lazy } from "react";
 import { Footer, Nav } from "@/components/Nav";
 import { PageHead } from "@/components/Text";
 import { ToastProvider } from "@/components/Toast";
-import { watchPointer } from "@/lib/motion";
 import { Link, usePageMeta, usePath } from "@/lib/router";
 import { About } from "@/pages/About";
 import { Contact } from "@/pages/Contact";
@@ -62,6 +61,7 @@ const Site: React.FC<{ path: string }> = ({ path }) => {
       <a href="#konten" className="btn btn-main fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
         Langsung ke isi
       </a>
+      <div className="aura" aria-hidden="true" />
       <Nav />
       <main id="konten" tabIndex={-1} className="min-h-[70svh] outline-none">
         {kind === "portofolio" ? <ProjectPage key={slug} slug={slug} /> : kind === "galeri" ? <PostPage key={slug} slug={slug} /> : <Page />}
@@ -74,7 +74,6 @@ const Site: React.FC<{ path: string }> = ({ path }) => {
 export const App: React.FC = () => {
   const path = usePath();
   const admin = path === "/admin" || path.startsWith("/admin/");
-  useEffect(watchPointer, []);
   return (
     <ErrorBoundary>
       <ToastProvider>

@@ -1,7 +1,7 @@
 import React from "react";
-import detail from "@/assets/world/detail-wide.webp";
+import { Emblem } from "@/components/Emblem";
 import { Reviews } from "@/components/Reviews";
-import { LoadError, PageHead, SectionHead } from "@/components/Text";
+import { LoadError, SectionHead, SplitText } from "@/components/Text";
 import { useProjects, useSite } from "@/lib/data";
 import { compact } from "@/lib/format";
 import { usePageMeta } from "@/lib/router";
@@ -20,46 +20,47 @@ export const About: React.FC = () => {
   const released = (useProjects().data?.projects ?? []).filter((p) => p.released);
   const visits = released.reduce((n, p) => n + (p.live?.visits ?? 0), 0);
   const settings = data?.settings;
+  const numbers = [
+    ...(released.length > 0 ? [[String(released.length), "map sudah rilis di Roblox"]] : []),
+    ...(visits > 0 ? [[compact(visits), "kunjungan pemain, data langsung Roblox"]] : []),
+  ];
 
   return (
     <>
-      <PageHead title={settings?.introTitle ?? "Tentang studio"} />
-      <div className="grow overflow-hidden">
-        <img src={detail} alt="" width={1600} height={900} className="h-[52svh] w-full object-cover lg:h-[78svh]" />
-      </div>
-      <section className="section">
-        <div className="wrap grid gap-x-16 gap-y-12 lg:grid-cols-[1.5fr_1fr]">
+      <div className="wrap grid items-center gap-x-12 pb-10 pt-28 lg:grid-cols-[1.3fr_1fr] lg:pb-16 lg:pt-32">
+        <div>
+          <h1 className="h1 max-w-[14em]">
+            <SplitText>{settings?.introTitle ?? "Tentang studio"}</SplitText>
+          </h1>
           {error && !data ? (
-            <LoadError message={error} onRetry={reload} />
+            <div className="mt-6">
+              <LoadError message={error} onRetry={reload} />
+            </div>
           ) : (
-            <p className="max-w-[34em] whitespace-pre-line text-[clamp(1.25rem,2vw,1.75rem)] leading-[1.45]">{settings?.introText}</p>
+            <p className="lead mt-5 min-h-[6rem] max-w-[56ch] whitespace-pre-line text-mid">{settings?.introText}</p>
           )}
-          <dl className="grid content-start gap-8 sm:grid-cols-2 lg:grid-cols-1">
-            {released.length > 0 && (
-              <div className="flex flex-col-reverse">
-                <dt className="text-mid">map sudah rilis di Roblox</dt>
-                <dd className="h1 font-bold tabular-nums [font-stretch:125%]">{released.length}</dd>
+          <dl className="mt-8 grid max-w-[34rem] gap-3 sm:grid-cols-2">
+            {numbers.map(([value, label]) => (
+              <div key={label} className="panel flex flex-col-reverse p-5">
+                <dt className="text-[0.95rem] text-mid">{label}</dt>
+                <dd className="text-3xl font-bold tabular-nums">{value}</dd>
               </div>
-            )}
-            {visits > 0 && (
-              <div className="flex flex-col-reverse">
-                <dt className="text-mid">kunjungan pemain, data langsung Roblox</dt>
-                <dd className="h1 whitespace-nowrap font-bold tabular-nums [font-stretch:125%]">{compact(visits)}</dd>
-              </div>
-            )}
+            ))}
           </dl>
         </div>
-      </section>
-      <section className="silver section">
+        <Emblem className="mx-auto w-full max-w-[26rem] max-lg:hidden" />
+      </div>
+      <section className="section border-t border-line">
         <div className="wrap">
           <SectionHead title="Dari ticket sampai map jadi" />
-          <ol className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="rise border-t-2 border-text pt-5">
-                <h3 className="h3">
-                  {i + 1}. {title}
-                </h3>
-                <p className="mt-3 text-mid">{text}</p>
+              <li key={title} className="panel rise p-6">
+                <span className="grid h-10 w-10 place-items-center rounded bg-blue/25 font-bold text-sky" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3 className="h3 mt-5">{title}</h3>
+                <p className="mt-2 text-mid">{text}</p>
               </li>
             ))}
           </ol>

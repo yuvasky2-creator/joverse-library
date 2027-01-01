@@ -1,23 +1,29 @@
 import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Photo, ProjectCard } from "../../shared/content";
-import { imageProps } from "@/lib/data";
+import { categoryRender, imageProps } from "@/lib/data";
 import { compact } from "@/lib/format";
 import { Link } from "@/lib/router";
 
-/** Foto yang gagal dimuat diganti kisi blok, bukan ikon gambar rusak. */
-export const Picture: React.FC<{ photo: Photo | null; alt: string; sizes: string; eager?: boolean; cover?: boolean }> = ({
+/** Foto yang gagal dimuat diganti maket jenis map-nya, bukan ikon gambar rusak. */
+export const Picture: React.FC<{ photo: Photo | null; alt: string; sizes: string; eager?: boolean; cover?: boolean; category?: string }> = ({
   photo,
   alt,
   sizes,
   eager,
   cover,
+  category = "",
 }) => {
   const [failed, setFailed] = useState("");
   if (!photo || failed === photo.url) {
+    const render = categoryRender(category);
     return (
-      <span className="blocks grid h-full min-h-[12rem] w-full place-items-center">
-        <span className="rounded bg-ink/75 px-3 py-1.5 text-[0.95rem] text-text">Gambar menyusul</span>
+      <span className="stage relative grid h-full min-h-[11rem] w-full place-items-center">
+        {render ? (
+          <img src={render} alt="" loading="lazy" className="absolute inset-0 !object-contain p-3" />
+        ) : (
+          <span className="text-mid">Gambar menyusul</span>
+        )}
       </span>
     );
   }
@@ -33,36 +39,29 @@ export const Picture: React.FC<{ photo: Photo | null; alt: string; sizes: string
   );
 };
 
-export const ProjectTile: React.FC<{
-  project: ProjectCard;
-  shape: string;
-  sizes: string;
-  big?: boolean;
-  className?: string;
-  eager?: boolean;
-}> = ({ project: p, shape, sizes, big, className = "", eager }) => (
-  <article className={className}>
-    <Link href={`/portofolio/${p.slug}`} morph data-tilt className="tilt group block">
-      <span className="block">
-        <span className={`shot ${eager ? "" : "unveil"} ${shape}`}>
-          <Picture photo={p.cover} alt="" sizes={sizes} eager={eager} />
-        </span>
-        <span className="mt-5 grid grid-cols-[1fr_auto] items-start gap-x-6">
-          <span>
-            <h3 className={big ? "h2" : "h3"}>{p.title}</h3>
-            <span className="mt-2 block text-mid">
-              {p.category}
-              {!p.released && ", dalam pengerjaan"}
-              {Boolean(p.live?.visits) && `, ${compact(p.live!.visits!)} kunjungan`}
-            </span>
-          </span>
-          <span className="grid h-11 w-11 place-items-center rounded border border-line transition-colors group-hover:border-blue group-hover:bg-blue group-hover:text-white">
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className={`mt-3 text-text/80 ${big ? "lead max-w-[56ch]" : "line-clamp-3 max-w-[48ch]"}`}>{p.description}</span>
-          <span className="sr-only">Lihat project</span>
-        </span>
+/** wide: kartu mendatar untuk project utama. Selain itu semua kartu berukuran sama. */
+export const ProjectTile: React.FC<{ project: ProjectCard; wide?: boolean; eager?: boolean }> = ({ project: p, wide, eager }) => (
+  <Link
+    href={`/portofolio/${p.slug}`}
+    morph
+    className={`panel group grid p-2.5 ${eager ? "" : "rise"} ${wide ? "lg:col-span-3 lg:grid-cols-[1.55fr_1fr]" : "grid-rows-[auto_1fr]"}`}
+  >
+    <span className={`shot aspect-video ${wide ? "lg:min-h-[22rem]" : ""}`}>
+      <Picture photo={p.cover} alt="" category={p.category} sizes={wide ? "(min-width: 1024px) 46rem, 92vw" : "(min-width: 1024px) 25rem, 92vw"} eager={eager} />
+    </span>
+    <span className={`flex flex-col p-4 ${wide ? "lg:justify-center lg:p-9" : ""}`}>
+      <span className="text-[0.9rem] text-mid">
+        {p.category}
+        {!p.released && ", dalam pengerjaan"}
       </span>
-    </Link>
-  </article>
+      <h3 className={`mt-1.5 ${wide ? "h2" : "h3"}`}>{p.title}</h3>
+      <span className={`mt-2.5 text-mid ${wide ? "line-clamp-4" : "line-clamp-2"}`}>{p.description}</span>
+      <span className={`flex items-center justify-between gap-4 pt-5 text-[0.95rem] font-semibold ${wide ? "" : "mt-auto"}`}>
+        <span className="inline-flex items-center gap-2 text-sky">
+          Lihat project <ArrowRight className="go h-4 w-4" aria-hidden="true" />
+        </span>
+        {Boolean(p.live?.visits) && <span className="tabular-nums text-mid">{compact(p.live!.visits!)} kunjungan</span>}
+      </span>
+    </span>
+  </Link>
 );

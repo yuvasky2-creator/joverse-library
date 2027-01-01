@@ -16,43 +16,27 @@ export const SplitText: React.FC<{ children: string }> = ({ children }) => (
   </>
 );
 
-/** Paragraf besar yang kata-katanya menyala mengikuti guliran. */
-export const InkText: React.FC<{ children: string; className?: string }> = ({ children, className }) => {
-  const words = children.split(/\s+/);
-  return (
-    <p className={className}>
-      {words.map((word, i) => {
-        const start = 8 + (i / words.length) * 28;
-        return (
-          <React.Fragment key={i}>
-            <span className="ink" style={{ animationRange: `cover ${start}% cover ${start + 9}%` } as React.CSSProperties}>
-              {word}
-            </span>{" "}
-          </React.Fragment>
-        );
-      })}
-    </p>
-  );
-};
-
 export const PageHead: React.FC<{ title: string; children?: React.ReactNode }> = ({ title, children }) => (
-  <div className={`wrap grid gap-x-12 gap-y-6 pb-12 pt-32 lg:items-end lg:pb-16 lg:pt-44 ${children ? "lg:grid-cols-[1.7fr_1fr]" : ""}`}>
-    <h1 className="h1">
+  <div className="wrap pb-9 pt-32 lg:pb-12 lg:pt-40">
+    <h1 className="h1 max-w-[18em]">
       <SplitText>{title}</SplitText>
     </h1>
-    {children && <p className="lead enter max-w-[42ch] text-mid lg:pb-2">{children}</p>}
+    {children && <p className="lead enter mt-4 max-w-[58ch] text-mid">{children}</p>}
   </div>
 );
 
-export const SectionHead: React.FC<{ title: string; children?: React.ReactNode }> = ({ title, children }) => (
-  <div className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-3 lg:mb-14">
-    <h2 className="h2 slide-in max-w-[14em]">{title}</h2>
+export const SectionHead: React.FC<{ title: string; text?: string; children?: React.ReactNode }> = ({ title, text, children }) => (
+  <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-2 lg:mb-10">
+    <div>
+      <h2 className="h2">{title}</h2>
+      {text && <p className="mt-2 max-w-[56ch] text-mid">{text}</p>}
+    </div>
     {children}
   </div>
 );
 
 export const LoadError: React.FC<{ message: string; onRetry: () => void }> = ({ message, onRetry }) => (
-  <div role="alert" className="rounded border border-line p-7">
+  <div role="alert" className="panel p-7">
     <p className="font-semibold">{message}</p>
     <button type="button" className="btn btn-line mt-5" onClick={onRetry}>
       Coba lagi
