@@ -48,9 +48,10 @@
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[94rem] px-4 sm:px-8; }
+  /* Isi halaman memakai 90% lebar layar di monitor lebar. */
+  .wrap { @apply mx-auto w-full px-4 sm:px-8; max-width: max(80rem, 90vw + 4rem); }
   .section { padding-block: clamp(2.75rem, 4.4vw, 4.25rem); }
-  .h-hero { font-size: clamp(2.2rem, 4.1vw, 3.75rem); line-height: 1.06; }
+  .h-hero { font-size: clamp(2.2rem, 4.1vw, 4.4rem); line-height: 1.06; }
   .h1 { font-size: clamp(1.9rem, 3.2vw, 2.75rem); line-height: 1.06; }
   .h2 { font-size: clamp(1.45rem, 2.1vw, 1.85rem); }
   .h3 { font-size: 1.1rem; line-height: 1.25; }
@@ -116,9 +117,10 @@
   .skeleton { @apply rounded-lg bg-panel; animation: pulse 1.6s ease-in-out infinite; }
 }
 
-/* Di layar biasa sampai 1920 px ukuran huruf tetap, lebar tambahan dipakai untuk kolom. Baru di monitor sangat lebar isi ikut membesar. */
-@media (min-width: 2000px) {
-  html:has(.aura) { font-size: min(calc(100% + (100vw - 2000px) * 0.007), 140%); }
+/* Mulai 1800 px ukuran ikut lebar layar, jadi monitor besar menampilkan susunan yang sama dengan 1920 px, tidak mengecil di tengah.
+   Kelas "site" dipasang App di halaman publik saja. Sengaja tanpa :has() supaya jalan di browser lama. */
+@media (min-width: 1800px) {
+  html.site { font-size: max(100%, 0.84vw); }
 }
 
 /* Cahaya latar, diam di tempat saat halaman digulir. */

@@ -91,7 +91,7 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   return (
     <article>
-      <header className="wrap grid items-center gap-x-12 gap-y-7 pb-8 pt-24 lg:grid-cols-[minmax(0,50rem)_1fr] lg:pb-12 lg:pt-28">
+      <header className="wrap grid items-center gap-x-12 gap-y-7 pb-8 pt-24 lg:grid-cols-[minmax(0,1.35fr)_1fr] lg:pb-12 lg:pt-28">
         {/* Sampul dari Roblox berisi judul map dan lebarnya 768 px, jadi tidak dipotong dan tidak dibentang penuh. */}
         <div className="shot aspect-video">
           <Picture photo={p.cover} alt="" category={p.category} sizes="(min-width: 1024px) 44rem, 92vw" eager cover />

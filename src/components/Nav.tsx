@@ -75,7 +75,7 @@ export const Nav: React.FC = () => {
   const [open, setOpen] = useState(false);
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 lg:top-4">
-      <div className="mx-auto w-full max-w-[94rem] px-3 sm:px-8">
+      <div className="wrap !px-3 sm:!px-8">
         <div className="glass pointer-events-auto flex items-center justify-between gap-4 rounded-lg p-2 pl-3" style={{ viewTransitionName: "nav" } as React.CSSProperties}>
           <Brand />
           <nav aria-label="Utama" className="hidden items-center gap-1 lg:flex">

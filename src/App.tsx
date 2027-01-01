@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useLayoutEffect } from "react";
 import { Footer, Nav } from "@/components/Nav";
 import { PageHead } from "@/components/Text";
 import { ToastProvider } from "@/components/Toast";
@@ -56,6 +56,12 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { fai
 const Site: React.FC<{ path: string }> = ({ path }) => {
   const Page = PAGES[path] ?? NotFound;
   const [, kind, slug] = path.match(/^\/(portofolio|galeri)\/([\w-]+)$/) ?? [];
+  // Menandai halaman publik untuk pengaturan ukuran di monitor lebar.
+  useLayoutEffect(() => {
+    const { classList } = document.documentElement;
+    classList.add("site");
+    return () => classList.remove("site");
+  }, []);
   return (
     <>
       <a href="#konten" className="btn btn-main fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">

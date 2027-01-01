@@ -30,7 +30,7 @@ export const Hero: React.FC = () => {
   return (
     <section aria-label="Joverse Studio" className="wrap pb-10 pt-24 lg:pb-14 lg:pt-28">
       <div className="grid items-center gap-x-12 lg:grid-cols-[1.25fr_1fr]">
-        <Emblem className="mx-auto w-full max-w-[15rem] sm:max-w-[20rem] lg:order-2 lg:max-w-[28rem]" />
+        <Emblem className="mx-auto w-full max-w-[15rem] sm:max-w-[20rem] lg:order-2 lg:max-w-[28rem] 2xl:max-w-[33rem]" />
         <div>
           <h1 className="h-hero max-w-[12em] min-h-[3.2em] sm:min-h-[2.15em]">{title && <SplitText>{title}</SplitText>}</h1>
           <div className="mt-4 min-h-[11rem] sm:min-h-[8.5rem]">
