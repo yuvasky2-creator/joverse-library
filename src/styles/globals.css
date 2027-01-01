@@ -116,6 +116,11 @@
   .skeleton { @apply rounded-lg bg-panel; animation: pulse 1.6s ease-in-out infinite; }
 }
 
+/* Monitor lebar: semua ukuran rem ikut membesar, jadi isi tidak mengecil di tengah layar. Panel Owner tidak ikut. */
+@media (min-width: 1500px) {
+  html:has(.aura) { font-size: min(calc(45% + 0.6vw), 150%); }
+}
+
 /* Cahaya latar, diam di tempat saat halaman digulir. */
 .aura {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;

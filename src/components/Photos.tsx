@@ -103,7 +103,8 @@ function toRows(photos: Photo[]): Photo[][] {
     const left = photos.length - at;
     let take = Math.min(pattern[i % pattern.length], left);
     // Foto tegak sendirian akan terlalu tinggi, jadi dipasangkan.
-    if (take === 1 && left > 1 && photos[at].height >= photos[at].width) take = 2;
+    // Foto kecil, misalnya dari Roblox, akan buram kalau dibentang selebar halaman.
+    if (take === 1 && left > 1 && (photos[at].height >= photos[at].width || photos[at].width < 1000)) take = 2;
     rows.push(photos.slice(at, at + take));
     at += take;
   }
@@ -141,7 +142,7 @@ export const PhotoStory: React.FC<{ photos: Photo[]; title: string }> = ({ photo
             const at = ++index;
             const ratio = photo.width / photo.height;
             // Foto tegak yang berdiri sendiri dibatasi supaya tetap muat di layar.
-            const alone = row.length === 1 && ratio < 1.2;
+            const alone = row.length === 1 && (ratio < 1.2 || photo.width < 1000);
             return (
               <figure key={photo.id} className={`min-w-0 ${alone ? "mx-auto w-full max-w-2xl" : ""}`} style={{ flex: alone ? undefined : `${ratio} 1 0%` }}>
                 <button type="button" data-photo={at} onClick={() => show(at)} aria-label={`Buka foto ${at + 1}${photo.caption ? `: ${photo.caption}` : ""}`} className="group block w-full cursor-zoom-in">

@@ -85,46 +85,49 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
     ...(p.live?.likePercent != null ? ([["Disukai", `${p.live.likePercent}%`]] as [string, string][]) : []),
     ...(full?.facts ?? []).map((f): [string, string] => [f.label, f.value]),
   ];
+  // Sampul sudah tampil di atas.
+  const photos = (full?.photos ?? []).filter((x) => x.url !== p.cover?.url);
   const roblox = p.link.includes("roblox.com");
 
   return (
     <article>
-      <header className="wrap pt-28 lg:pt-32">
-        <div className="shot aspect-video lg:aspect-[21/9]">
-          <Picture photo={p.cover} alt="" category={p.category} sizes="(min-width: 1280px) 76rem, 92vw" eager cover />
+      <header className="wrap grid items-center gap-x-12 gap-y-7 pb-12 pt-28 lg:grid-cols-[1.45fr_1fr] lg:pb-16 lg:pt-32">
+        {/* Sampul dari Roblox berisi judul map dan lebarnya 768 px, jadi tidak dipotong dan tidak dibentang penuh. */}
+        <div className="shot aspect-video">
+          <Picture photo={p.cover} alt="" category={p.category} sizes="(min-width: 1024px) 44rem, 92vw" eager cover />
         </div>
-        {preview && full && !full.published && <p className="mt-6 inline-block rounded bg-amber px-3 py-1 font-semibold text-ink">Pratinjau draf</p>}
-        <h1 className="h1 mt-8 max-w-[18em] break-words">
-          <SplitText>{p.title}</SplitText>
-        </h1>
-        <p className="lead enter mt-4 max-w-[60ch] text-mid">{p.description}</p>
-      </header>
-
-      <div className="wrap grid gap-x-16 gap-y-10 py-10 lg:grid-cols-[1.5fr_1fr] lg:py-14">
         <div>
-          <h2 className="h3">Pengerjaan</h2>
-          <p className="mt-3 max-w-[62ch] whitespace-pre-line text-mid">
-            {full?.development || `Kategori ${p.category.toLowerCase()} yang ${p.released ? "sudah bisa dimainkan di Roblox" : "masih dikerjakan studio"}.`}
-          </p>
+          {preview && full && !full.published && <p className="mb-4 inline-block rounded bg-amber px-3 py-1 font-semibold text-ink">Pratinjau draf</p>}
+          <h1 className="h2 break-words">
+            <SplitText>{p.title}</SplitText>
+          </h1>
+          <p className="enter mt-3 text-mid">{p.description}</p>
+          <dl className="panel mt-6 px-5 py-1.5">
+            {facts.map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-6 border-t border-line py-2.5 first:border-t-0">
+                <dt className="text-mid">{label}</dt>
+                <dd className="text-right font-semibold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
           {p.link && (
-            <a href={p.link} target="_blank" rel="noopener noreferrer" className="btn btn-main mt-7">
+            <a href={p.link} target="_blank" rel="noopener noreferrer" className="btn btn-main mt-6 max-sm:w-full">
               {roblox ? "Mainkan di Roblox" : "Buka project"} <ArrowUpRight aria-hidden="true" />
             </a>
           )}
         </div>
-        <dl className="panel self-start px-5 py-2">
-          {facts.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-6 border-t border-line py-3.5 first:border-t-0">
-              <dt className="text-mid">{label}</dt>
-              <dd className="text-right font-semibold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      </header>
 
-      {full && full.photos.length > 0 && (
+      {full?.development && (
+        <section className="wrap pb-12 lg:pb-16">
+          <h2 className="h3">Pengerjaan</h2>
+          <p className="mt-3 max-w-[68ch] whitespace-pre-line text-mid">{full.development}</p>
+        </section>
+      )}
+
+      {photos.length > 0 && (
         <section className="wrap pb-24" aria-label="Foto project">
-          <PhotoStory photos={full.photos} title={p.title} />
+          <PhotoStory photos={photos} title={p.title} />
         </section>
       )}
 

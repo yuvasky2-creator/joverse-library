@@ -47,11 +47,11 @@ export const Hero: React.FC = () => {
             </>
           )}
         </div>
-        <dl className="mt-8 flex min-h-[4rem] flex-wrap gap-x-6 gap-y-4 sm:gap-x-9 border-t border-line pt-6">
+        <dl className="mt-8 flex min-h-[4rem] justify-between gap-x-4 sm:justify-start sm:gap-x-9 border-t border-line pt-6">
           {numbers.map(([value, label]) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-[0.85rem] text-mid sm:text-[0.9rem]">{label}</dt>
-              <dd className="text-lg font-bold tabular-nums sm:text-2xl">{value}</dd>
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="text-[0.8rem] leading-snug text-mid sm:text-[0.9rem]">{label}</dt>
+              <dd className="whitespace-nowrap text-lg font-bold tabular-nums sm:text-2xl">{value}</dd>
             </div>
           ))}
         </dl>
