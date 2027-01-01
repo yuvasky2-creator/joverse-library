@@ -1,132 +1,47 @@
-import React, { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import asset from "@/assets/world/asset.webp";
-import detail from "@/assets/world/detail.webp";
-import environment from "@/assets/world/environment.webp";
-import game from "@/assets/world/game.webp";
-import map from "@/assets/world/map.webp";
-import gameWide from "@/assets/world/game-wide.webp";
-import modeling from "@/assets/world/modeling.webp";
-import { GalleryEmpty, GalleryWall } from "@/components/GalleryWall";
+import React from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import emblem from "@/assets/brand/emblem.webp";
+import { GalleryWall } from "@/components/GalleryWall";
 import { Hero } from "@/components/Hero";
-import { ProjectTile } from "@/components/Project";
-import { InkText, LoadError, SectionHead } from "@/components/Text";
+import { Picture, ProjectTile } from "@/components/Project";
+import { LoadError, SectionHead } from "@/components/Text";
 import { useData } from "@/lib/api";
-import { useFeatured, useSite } from "@/lib/data";
+import { serviceRender, useFeatured, useSite } from "@/lib/data";
 import type { GalleryPage } from "@/lib/data";
-import { priceText, rupiah } from "@/lib/format";
+import { priceText } from "@/lib/format";
 import { Link, usePageMeta } from "@/lib/router";
 
 const CAPABILITIES = [
-  ["Roblox map building", "Terrain dan layout disusun dari baseplate kosong, dengan rute yang enak dijelajahi.", map],
-  ["Environment design", "Hutan, danau, gunung, dan cahaya yang memberi suasana pada setiap area.", environment],
-  ["3D modeling", "Bangunan dan objek dimodelkan sesuai tema map kamu.", modeling],
-  ["Game asset development", "Prop dan perlengkapan siap pakai yang tetap ringan di HP.", asset],
-  ["Map detailing", "Map yang sudah ada dipoles: detail, pencahayaan, dan kerapian part.", detail],
-  ["Custom game development", "Checkpoint, leaderboard, dan sistem permainan yang menyatu dengan map.", game],
-];
-
-const SPOTS = [
-  { place: "lg:col-span-8", shape: "aspect-video", sizes: "(min-width: 1024px) 64vw, 92vw" },
-  { place: "lg:col-span-4 lg:pt-52", shape: "aspect-[4/3]", sizes: "(min-width: 1024px) 32vw, 92vw" },
-  { place: "lg:col-span-5", shape: "aspect-[4/3]", sizes: "(min-width: 1024px) 40vw, 92vw" },
-  { place: "lg:col-span-7 lg:pt-28", shape: "aspect-video", sizes: "(min-width: 1024px) 56vw, 92vw" },
+  ["Bangun map", "Terrain dan layout disusun dari baseplate kosong, dengan rute yang enak dijelajahi."],
+  ["Desain lingkungan", "Hutan, danau, gunung, dan cahaya yang memberi suasana pada setiap area."],
+  ["Model 3D", "Bangunan dan objek dimodelkan sesuai tema map kamu."],
+  ["Aset game", "Prop dan perlengkapan siap pakai yang tetap ringan di HP."],
+  ["Detailing map", "Map yang sudah ada dipoles: detail, pencahayaan, dan kerapian part."],
+  ["Sistem game", "Checkpoint, leaderboard, dan sistem permainan yang menyatu dengan map."],
 ];
 
 const Featured: React.FC = () => {
   const { list, loading, error, reload } = useFeatured(4);
   return (
-    <section className="section">
+    <section className="section border-t border-line">
       <div className="wrap">
         <SectionHead title="Map yang sudah kami bangun">
           <Link href="/portofolio" className="link">
-            Semua project <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            Semua project <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </SectionHead>
         {error ? (
           <LoadError message={error} onRetry={reload} />
         ) : loading ? (
-          <div className="skeleton aspect-video w-full lg:w-2/3" />
-        ) : list.length === 0 ? (
-          <p className="h3 text-mid">Project pertama sedang disiapkan.</p>
-        ) : (
-          <div className="grid gap-x-10 gap-y-16 lg:grid-cols-12 lg:gap-y-24">
-            {list.map((p, i) => (
-              <ProjectTile key={p.slug} project={p} big={i === 0} className={SPOTS[i].place} shape={SPOTS[i].shape} sizes={SPOTS[i].sizes} />
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-};
-
-/** Satu pulau yang sama di enam tahap. Di layar lebar, gambar mengikuti baris yang disorot. */
-const Capabilities: React.FC = () => {
-  const [active, setActive] = useState(0);
-  return (
-    <section className="section border-t border-line">
-      <div className="wrap">
-        <SectionHead title="Yang kami kerjakan di balik sebuah map" />
-        <div className="grid gap-x-16 lg:grid-cols-[1fr_1.05fr]">
-          <ul>
-            {CAPABILITIES.map(([title, text, image], i) => (
-              <li
-                key={title}
-                onPointerEnter={() => setActive(i)}
-                className="grid gap-x-5 border-t border-line py-6 first:border-t-0 max-lg:grid-cols-[7rem_1fr] max-lg:items-center sm:max-lg:grid-cols-[14rem_1fr] lg:py-7"
-              >
-                <img src={image} alt="" width={1040} height={780} loading="lazy" className="aspect-[4/3] w-full rounded object-cover lg:hidden" />
-                <div>
-                  <h3 className={`h3 transition-[color,transform] duration-500 lg:text-[clamp(1.5rem,2.3vw,2.2rem)] ${active === i ? "lg:translate-x-3" : "lg:text-mid"}`}>{title}</h3>
-                  <p className="mt-2 max-w-[44ch] leading-normal text-mid max-sm:text-base">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="hidden lg:block">
-            <div data-tilt className="tilt sticky top-[12vh]">
-              <div className="relative aspect-[4/3.6] overflow-hidden rounded">
-                {CAPABILITIES.map(([title, , image], i) => (
-                  <img
-                    key={title}
-                    src={image}
-                    alt=""
-                    width={1040}
-                    height={780}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 [transition-timing-function:var(--out)]"
-                    style={{ opacity: active === i ? 1 : 0, transform: active === i ? "none" : "scale(1.08)" }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const GalleryPreview: React.FC = () => {
-  const { data, error, reload } = useData<GalleryPage>("/api/gallery");
-  const { all } = useFeatured(4);
-  return (
-    <section className="section border-t border-line">
-      <div className="wrap">
-        <SectionHead title="Terbaru dari galeri">
-          <Link href="/galeri" className="link">
-            Buka galeri <ArrowRight className="h-5 w-5" aria-hidden="true" />
-          </Link>
-        </SectionHead>
-        {error && !data ? (
-          <LoadError message={error} onRetry={reload} />
-        ) : !data ? (
           <div className="skeleton h-96" />
-        ) : data.posts.length > 0 ? (
-          <GalleryWall posts={data.posts.slice(0, 5)} />
+        ) : list.length === 0 ? (
+          <p className="text-mid">Project pertama sedang disiapkan.</p>
         ) : (
-          <GalleryEmpty projects={all} />
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {list.map((p) => (
+              <ProjectTile key={p.slug} project={p} />
+            ))}
+          </div>
         )}
       </div>
     </section>
@@ -138,30 +53,67 @@ const Prices: React.FC = () => {
   const services = data?.services ?? [];
   const chosen = services.filter((s) => s.featured);
   const list = (chosen.length > 0 ? chosen : services).slice(0, 6);
-  const lowest = Math.min(...services.filter((s) => s.priceKind !== "custom").map((s) => s.priceMin));
   return (
-    <section className="silver section">
+    <section className="section border-t border-line">
       <div className="wrap">
-        <SectionHead title={Number.isFinite(lowest) ? `Layanan mulai ${rupiah(lowest)}` : "Layanan dan harga"}>
+        <SectionHead title="Pilih jenis map" text="Harga pasti mengikuti ukuran, sistem, dan aset yang dipakai.">
           <Link href="/layanan" className="link">
-            Rincian semua layanan <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            Semua layanan <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </SectionHead>
         {error && !data && <LoadError message={error} onRetry={reload} />}
-        <ul className="border-t border-line">
-          {list.map((s) => (
-            <li key={s.id} className="border-b border-line">
-              <Link
-                href={`/layanan#${s.id}`}
-                className="group relative isolate grid gap-x-8 gap-y-1 py-6 transition-[padding,color] duration-500 [transition-timing-function:var(--out)] before:absolute before:inset-y-0 before:-left-4 before:-right-4 before:-z-10 before:origin-bottom before:scale-y-0 before:rounded before:bg-ink before:transition-transform before:duration-500 before:[transition-timing-function:var(--out)] hover:pl-4 hover:text-white hover:before:scale-y-100 md:grid-cols-[1fr_auto_auto] md:items-center lg:py-7"
-              >
-                <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span className="big text-[clamp(1.5rem,2.9vw,2.7rem)]">{s.title}</span>
-                  {s.label && <span className="rounded bg-blue px-2.5 py-1 text-[0.85rem] font-semibold leading-none text-white">{s.label}</span>}
-                </span>
-                <span className="text-lg font-semibold tabular-nums">{priceText(s)}</span>
-                <ArrowRight className="go hidden h-6 w-6 transition-transform duration-500 md:block" aria-hidden="true" />
-              </Link>
+        <ul className="grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {list.map((s) => {
+            const render = serviceRender(s.id);
+            return (
+              <li key={s.id} className="rise min-w-0">
+                <Link href={`/layanan#${s.id}`} className="panel group flex h-full items-center p-2">
+                  <span className="stage block aspect-square w-[5.5rem] shrink-0 overflow-hidden rounded sm:aspect-[5/4] sm:w-[6.5rem] xl:w-[9rem]">
+                    {s.thumbnail ? (
+                      <span className="block h-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
+                        <Picture photo={s.thumbnail} alt="" sizes="9rem" />
+                      </span>
+                    ) : (
+                      render && <img src={render} alt="" width={1100} height={900} loading="lazy" className="h-full w-full float object-contain p-1.5" />
+                    )}
+                  </span>
+                  <span className="flex min-w-0 flex-1 items-center justify-between gap-2 py-2 pl-4 pr-2 sm:pr-4">
+                    <span>
+                      <h3 className="h3 flex flex-wrap items-center gap-2">
+                        {s.title}
+                        {s.label && <span className="rounded-full bg-accent px-2 py-1 text-[0.8rem] leading-none text-ink">{s.label}</span>}
+                      </h3>
+                      <span className="mt-1 block tabular-nums text-[0.9rem] text-mid min-[360px]:whitespace-nowrap">{priceText(s)}</span>
+                    </span>
+                    <ArrowRight className="go h-5 w-5 shrink-0 text-sky" aria-hidden="true" />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+};
+
+const Capabilities: React.FC = () => {
+  const settings = useSite().data?.settings;
+  return (
+    <section className="section border-t border-line">
+      <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]">
+        <div>
+          <h2 className="h2 scan">{settings?.introTitle}</h2>
+          <p className="mt-4 whitespace-pre-line text-mid">{settings?.introText}</p>
+          <Link href="/tentang" className="link mt-4">
+            Tentang studio <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
+          {CAPABILITIES.map(([title, text]) => (
+            <li key={title} className="rise border-l border-line pl-5">
+              <h3 className="h3">{title}</h3>
+              <p className="mt-1.5 text-[0.95rem] text-mid">{text}</p>
             </li>
           ))}
         </ul>
@@ -170,23 +122,44 @@ const Prices: React.FC = () => {
   );
 };
 
+/** Hanya tampil kalau galeri memang sudah berisi. */
+const GalleryPreview: React.FC = () => {
+  const { data } = useData<GalleryPage>("/api/gallery");
+  if (!data?.posts.length) return null;
+  return (
+    <section className="section border-t border-line">
+      <div className="wrap">
+        <SectionHead title="Terbaru dari galeri">
+          <Link href="/galeri" className="link">
+            Buka galeri <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </SectionHead>
+        <GalleryWall posts={data.posts.slice(0, 6)} />
+      </div>
+    </section>
+  );
+};
+
 export const Closing: React.FC = () => {
   const discord = useSite().data?.settings.discord;
   return (
-    <section className="grow relative isolate overflow-hidden">
-      <img src={gameWide} alt="" width={1600} height={900} loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_30%]" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/20" />
-      <div className="wrap flex min-h-[88svh] flex-col justify-end py-20 lg:py-28">
-        <h2 className="h1 max-w-[9em]">Punya ide map? Kita bangun.</h2>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/kontak#order" data-magnetic className="btn btn-main">
-            Order map
-          </Link>
-          {discord && (
-            <a href={discord} target="_blank" rel="noopener noreferrer" data-magnetic className="btn btn-line bg-ink/50">
-              Ngobrol di Discord
-            </a>
-          )}
+    <section className="section border-t border-line">
+      <div className="wrap">
+        <div className="rise panel relative isolate overflow-hidden px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(34rem_20rem_at_88%_50%,rgb(255_255_255/0.14),transparent_70%)]" />
+          <img src={emblem} alt="" width={1100} height={1100} loading="lazy" className="absolute right-10 top-1/2 -z-10 hidden w-[16rem] -translate-y-1/2 md:block lg:right-16" />
+          <h2 className="h1">Punya ide map? Kita bangun.</h2>
+          <p className="mt-2 max-w-[52ch] text-mid md:max-w-[36ch] lg:max-w-[60ch]">Ceritakan konsepnya, harga dan jadwalnya dibahas di ticket Discord.</p>
+          <div className="mt-6 flex flex-wrap gap-3 max-sm:[&>*]:flex-1">
+            <Link href="/kontak#order" className="btn btn-main">
+              Order map <ArrowRight aria-hidden="true" />
+            </Link>
+            {discord && (
+              <a href={discord} target="_blank" rel="noopener noreferrer" className="btn btn-line">
+                Buka Discord <ArrowUpRight aria-hidden="true" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </section>
@@ -198,25 +171,13 @@ export const Home: React.FC = () => {
     "Joverse Studio | Jasa Pembuatan Map Roblox",
     "Studio pembuatan map dan aset Roblox. Lihat portofolio, galeri, layanan, dan harga pembuatan map oleh Joverse Studio."
   );
-  const settings = useSite().data?.settings;
   return (
     <>
       <Hero />
       <Featured />
+      <Prices />
       <Capabilities />
       <GalleryPreview />
-      <Prices />
-      {settings && (
-        <section className="section">
-          <div className="wrap">
-            <h2 className="sr-only">{settings.introTitle}</h2>
-            <InkText className="big max-w-[21em] text-[clamp(1.6rem,3.5vw,3.3rem)] !leading-[1.16]">{settings.introText}</InkText>
-            <Link href="/tentang" className="link mt-10">
-              Tentang studio <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
-      )}
       <Closing />
     </>
   );

@@ -48,7 +48,15 @@ export function usePath(): string {
   );
 }
 
+/** Urutan menu, supaya sapuan halaman bergerak searah dengan tab yang dipilih. */
+const ORDER = ["", "portofolio", "galeri", "layanan", "tentang", "kontak"];
+const place = (path: string) => {
+  const [, first = "", second] = path.split("/");
+  return ORDER.indexOf(first) + (second ? 0.5 : 0);
+};
+
 export function navigate(to: string) {
+  const back = place(to.split(/[#?]/)[0]) < place(location.pathname);
   const id = to.split("#")[1];
   const samePage = to.split(/[#?]/)[0] === location.pathname;
   history.pushState(null, "", to);
@@ -60,7 +68,7 @@ export function navigate(to: string) {
   transition(() => {
     emit();
     if (!id) window.scrollTo({ top: 0, behavior: "instant" });
-  });
+  }, "page", back);
   // Tunggu halaman tujuan dirender sebelum menggulir ke bagiannya.
   if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "instant" }), 80);
 }

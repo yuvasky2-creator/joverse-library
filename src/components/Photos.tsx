@@ -27,7 +27,7 @@ const Viewer: React.FC<{ photos: Photo[]; title: string; index: number; onMove: 
     return () => el?.close();
   }, []);
 
-  const square = "grid h-12 w-12 place-items-center rounded";
+  const square = "grid h-12 w-12 place-items-center rounded-full";
   return (
     <dialog
       ref={dialog}
@@ -40,7 +40,7 @@ const Viewer: React.FC<{ photos: Photo[]; title: string; index: number; onMove: 
         if (e.key === "ArrowLeft") step(-1);
         if (e.key === "ArrowRight") step(1);
       }}
-      className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-[#030610] text-text"
+      className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-[#050506] text-text"
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-4 px-4 py-2.5 lg:px-6">
@@ -103,7 +103,8 @@ function toRows(photos: Photo[]): Photo[][] {
     const left = photos.length - at;
     let take = Math.min(pattern[i % pattern.length], left);
     // Foto tegak sendirian akan terlalu tinggi, jadi dipasangkan.
-    if (take === 1 && left > 1 && photos[at].height >= photos[at].width) take = 2;
+    // Foto kecil, misalnya dari Roblox, akan buram kalau dibentang selebar halaman.
+    if (take === 1 && left > 1 && (photos[at].height >= photos[at].width || photos[at].width < 1000)) take = 2;
     rows.push(photos.slice(at, at + take));
     at += take;
   }
@@ -134,18 +135,18 @@ export const PhotoStory: React.FC<{ photos: Photo[]; title: string }> = ({ photo
 
   let index = -1;
   return (
-    <div ref={root} className="grid gap-4 lg:gap-6">
+    <div ref={root} className="grid gap-4">
       {toRows(photos).map((row) => (
-        <div key={row[0].id} className="flex flex-col gap-4 sm:flex-row lg:gap-6">
+        <div key={row[0].id} className="flex flex-col gap-4 sm:flex-row">
           {row.map((photo) => {
             const at = ++index;
             const ratio = photo.width / photo.height;
             // Foto tegak yang berdiri sendiri dibatasi supaya tetap muat di layar.
-            const alone = row.length === 1 && ratio < 1.2;
+            const alone = row.length === 1 && (ratio < 1.2 || photo.width < 1000);
             return (
-              <figure key={photo.id} className={`min-w-0 ${alone ? "mx-auto w-full max-w-2xl" : ""}`} style={{ flex: alone ? undefined : `${ratio} 1 0%` }}>
+              <figure key={photo.id} className={`rise min-w-0 ${alone ? `w-full ${ratio < 1.2 ? "max-w-2xl" : "lg:max-w-[calc((100%-3rem)*0.5745)]"}` : ""}`} style={{ flex: alone ? undefined : `${ratio} 1 0%` }}>
                 <button type="button" data-photo={at} onClick={() => show(at)} aria-label={`Buka foto ${at + 1}${photo.caption ? `: ${photo.caption}` : ""}`} className="group block w-full cursor-zoom-in">
-                  <span className="shot unveil" style={{ aspectRatio: `${ratio}` }}>
+                  <span className="shot" style={{ aspectRatio: `${ratio}` }}>
                     <img
                       {...imageProps(photo, row.length === 1 ? "100vw" : `(min-width: 640px) ${Math.round(100 / row.length)}vw, 100vw`)}
                       alt={photo.caption || `${title}, foto ${at + 1}`}

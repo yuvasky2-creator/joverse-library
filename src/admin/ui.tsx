@@ -67,7 +67,7 @@ export const Modal: React.FC<{
     >
       <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-line bg-white px-5 py-3 sm:px-7">
         <h2 className="text-xl">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Tutup" className="-mr-2 grid h-11 w-11 place-items-center rounded hover:bg-text/10">
+        <button type="button" onClick={onClose} aria-label="Tutup" className="-mr-2 grid h-11 w-11 place-items-center rounded-full hover:bg-text/10">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -241,7 +241,7 @@ export const Switch: React.FC<{ label: string; hint?: string; checked: boolean; 
 }) => (
   <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-3">
     <input type="checkbox" role="switch" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-    <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-text/40 transition-colors after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-blue peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky" />
+    <span aria-hidden="true" className="switch peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky" />
     <span>
       <span className="font-semibold">{label}</span>
       {hint && <span className="block text-[0.95rem] leading-snug text-mid">{hint}</span>}
@@ -289,7 +289,7 @@ export const IconButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> 
     type="button"
     aria-label={label}
     title={label}
-    className={`grid h-11 w-11 shrink-0 place-items-center rounded transition-colors hover:bg-text/10 disabled:opacity-30 ${className}`}
+    className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-text/10 disabled:opacity-30 ${className}`}
     {...props}
   />
 );
@@ -297,7 +297,7 @@ export const IconButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> 
 export const Badge: React.FC<{ tone?: "on" | "off" | "blue"; children: React.ReactNode }> = ({ tone = "off", children }) => (
   <span
     className={`inline-block whitespace-nowrap rounded px-2.5 py-1 text-[0.9rem] font-semibold leading-none ${
-      tone === "on" ? "bg-[#d3f3e2] text-[#0a5a38]" : tone === "blue" ? "bg-[#dbe5ff] text-[#1640b8]" : "bg-text/10 text-mid"
+      tone === "on" ? "bg-[#d3f3e2] text-[#0a5a38]" : tone === "blue" ? "bg-text/15 text-text" : "bg-text/10 text-mid"
     }`}
   >
     {children}

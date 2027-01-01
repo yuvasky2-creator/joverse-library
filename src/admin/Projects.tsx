@@ -126,7 +126,7 @@ export const Projects: React.FC = () => {
                         aria-pressed={p.featured}
                         onClick={() => act("flag_project", { id: p.id, flag: "featured", value: !p.featured }, p.featured ? "Tidak lagi unggulan." : "Project jadi unggulan di beranda.")}
                       >
-                        <Star className={`h-5 w-5 ${p.featured ? "fill-blue text-blue" : ""}`} />
+                        <Star className={`h-5 w-5 ${p.featured ? "fill-accent text-accent" : ""}`} />
                       </IconButton>
                       <a
                         href={`/portofolio/${p.slug}${p.published ? "" : "?pratinjau=1"}`}
@@ -134,7 +134,7 @@ export const Projects: React.FC = () => {
                         rel="noopener"
                         aria-label={`Lihat ${p.title}`}
                         title="Lihat"
-                        className="grid h-11 w-11 place-items-center rounded hover:bg-text/10"
+                        className="grid h-11 w-11 place-items-center rounded-full hover:bg-text/10"
                       >
                         <ExternalLink className="h-5 w-5" />
                       </a>

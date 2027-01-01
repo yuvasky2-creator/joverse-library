@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Check } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import type { Service } from "../../shared/content";
 import { Picture } from "@/components/Project";
 import { LoadError, PageHead } from "@/components/Text";
@@ -7,58 +7,68 @@ import { serviceRender, useSite } from "@/lib/data";
 import { priceText, span } from "@/lib/format";
 import { Link, usePageMeta } from "@/lib/router";
 
-const ServiceSheet: React.FC<{ service: Service }> = ({ service: s }) => {
+const ServiceCard: React.FC<{ service: Service }> = ({ service: s }) => {
+  const [open, setOpen] = useState(false);
   const render = serviceRender(s.id);
   return (
-    <section id={s.id} aria-labelledby={`${s.id}-judul`} className="grid gap-x-14 gap-y-8 border-t border-line py-14 lg:grid-cols-[1fr_1.15fr] lg:py-20">
-      <div className="lg:sticky lg:top-10 lg:self-start">
-        <h3 id={`${s.id}-judul`} className="h2">
-          {s.title}
-        </h3>
-        {s.label && <p className="mt-4 inline-block rounded bg-blue px-3 py-1.5 font-semibold leading-none text-white">{s.label}</p>}
-        <p className="mt-4 max-w-[42ch] whitespace-pre-line text-mid">{s.description}</p>
-        {s.thumbnail ? (
-          <div className="mt-8 [&_img]:h-auto [&_img]:w-full [&_img]:rounded">
-            <Picture photo={s.thumbnail} alt={s.title} sizes="(min-width: 1024px) 42vw, 92vw" />
+    <section id={s.id} aria-labelledby={`${s.id}-judul`} className="rise panel flex flex-col p-4 sm:p-6">
+      <div className="flex gap-4 sm:gap-6">
+        {(s.thumbnail || render) && (
+          <div className="stage relative aspect-square w-[5.5rem] shrink-0 self-start overflow-hidden rounded sm:aspect-[5/4] sm:w-[11rem] [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
+            {s.thumbnail ? (
+              <Picture photo={s.thumbnail} alt={s.title} sizes="11rem" />
+            ) : (
+              <img src={render} alt="" width={1100} height={900} loading="lazy" className="float !object-contain p-1.5" />
+            )}
           </div>
-        ) : (
-          render && <img src={render} alt="" width={1100} height={900} loading="lazy" className="slide-in mt-4 w-full max-w-[30rem]" />
         )}
+        <div className="min-w-0 self-center">
+          <h3 id={`${s.id}-judul`} className="h2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            {s.title}
+            {s.label && <span className="rounded-full bg-accent px-2.5 py-1.5 text-[0.8rem] leading-none tracking-normal text-ink">{s.label}</span>}
+          </h3>
+          <p className="mt-1.5 whitespace-pre-line text-[0.95rem] text-mid">{s.description}</p>
+        </div>
       </div>
+      <div className="flex flex-1 flex-col">
+        <dl className="mt-4 grid gap-2.5 sm:mt-5 sm:grid-cols-2">
+          {(s.packages.length > 0 ? s.packages : [null]).map((pack) => (
+            <div key={pack?.name ?? "harga"} className="rounded border border-line bg-ink/40 px-4 py-3">
+              <dt className="text-[0.9rem] text-mid">{pack?.name ?? (s.priceKind === "range" ? "Kisaran harga" : "Harga")}</dt>
+              <dd className="mt-0.5 font-bold tabular-nums">{pack ? span(pack.min, pack.max) : priceText(s)}</dd>
+              {pack?.note && <dd className="mt-0.5 text-[0.9rem] text-mid">{pack.note}</dd>}
+            </div>
+          ))}
+        </dl>
 
-      <div>
-        <p className="text-mid">{s.priceKind === "range" ? "Kisaran harga" : "Harga"}</p>
-        <p className="big mt-1 text-[clamp(1.35rem,2.45vw,2.2rem)] tabular-nums">{priceText(s)}</p>
-        {s.packages.length > 0 && (
-          <dl className="mt-8 border-t border-line">
-            {s.packages.map((pack) => (
-              <div key={pack.name} className="grid gap-x-6 border-b border-line py-4 sm:grid-cols-[1fr_auto]">
-                <dt className="font-semibold">{pack.name}</dt>
-                <dd className="font-semibold tabular-nums sm:text-right">{span(pack.min, pack.max)}</dd>
-                {pack.note && <dd className="text-mid sm:col-span-2">{pack.note}</dd>}
-              </div>
-            ))}
-          </dl>
-        )}
         {s.features.length > 0 && (
-          <ul className="mt-8 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-            {s.features.map((f) => (
-              <li key={f} className="flex gap-3 leading-snug">
-                <Check className="mt-0.5 h-5 w-5 shrink-0 text-sky" aria-hidden="true" />
-                {f}
-              </li>
-            ))}
-          </ul>
+          <>
+            {/* Di HP isi paket dilipat supaya daftar layanan tidak kepanjangan. */}
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-2 flex min-h-[3rem] w-full items-center justify-between font-semibold sm:hidden">
+              Yang kamu dapat
+              <ChevronDown className={`h-5 w-5 text-mid transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+            </button>
+            <ul className={`mt-1 gap-x-6 gap-y-2 pb-3 sm:mt-5 sm:grid sm:grid-cols-2 sm:pb-0 ${open ? "unfold grid" : "hidden"}`}>
+              {s.features.map((f) => (
+                <li key={f} className="flex gap-2.5 text-[0.95rem] leading-snug">
+                  <Check className="mt-px h-[1.15rem] w-[1.15rem] shrink-0 text-sky" aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         {s.delivery && (
-          <p className="mt-8">
+          <p className="mt-4 text-[0.95rem]">
             <span className="text-mid">Pengerjaan:</span> <strong>{s.delivery}</strong>
           </p>
         )}
-        {s.note && <p className="mt-4 max-w-[56ch] text-mid">{s.note}</p>}
-        <Link href={`/kontak?layanan=${s.id}#order`} data-magnetic className="btn btn-main mt-8 max-sm:w-full">
-          Order {s.title}
-        </Link>
+        {s.note && <p className="mt-3 max-w-[60ch] text-[0.95rem] text-mid">{s.note}</p>}
+        <div className="mt-auto pt-4 sm:pt-6">
+          <Link href={`/kontak?layanan=${s.id}#order`} className="btn btn-main max-sm:w-full">
+            Order {s.title} <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -77,39 +87,33 @@ export const Services: React.FC = () => {
   return (
     <>
       <PageHead title="Layanan dan harga">Harga akhir mengikuti ukuran map, jumlah checkpoint, sistem, dan aset yang dipakai.</PageHead>
-      {error && !data && (
-        <div className="wrap pb-28">
-          <LoadError message={error} onRetry={reload} />
-        </div>
-      )}
-      {!data && !error && <div className="silver min-h-[80svh]" />}
-      {data && (
-        <div className="silver pb-20 pt-10 lg:pt-14">
-          <div className="wrap">
-            {ready ? (
-              <nav aria-label="Daftar layanan" className="flex flex-wrap gap-2 pb-6">
-                {services.map((s) => (
-                  <a key={s.id} href={`#${s.id}`} className="chip">
-                    {s.title}
-                  </a>
-                ))}
-              </nav>
-            ) : (
-              <p className="h3 py-20">Daftar layanan sedang diperbarui. Tanyakan langsung lewat Discord.</p>
-            )}
-            {data.categories.map((name) => (
-              <div key={name}>
-                <h2 className="pb-6 pt-10 text-xl font-semibold text-mid">{name}</h2>
-                {services
-                  .filter((s) => s.category === name)
-                  .map((s) => (
-                    <ServiceSheet key={s.id} service={s} />
-                  ))}
-              </div>
+      <div className="wrap pb-14 lg:pb-20">
+        {error && !data && <LoadError message={error} onRetry={reload} />}
+        {!data && !error && <div className="skeleton h-[70svh]" />}
+        {data && !ready && <p className="h3 py-10">Daftar layanan sedang diperbarui. Tanyakan langsung lewat Discord.</p>}
+        {ready && (
+          <nav aria-label="Daftar layanan" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+            {services.map((s) => (
+              <a key={s.id} href={`#${s.id}`} className="chip">
+                {s.title}
+              </a>
             ))}
-          </div>
-        </div>
-      )}
+          </nav>
+        )}
+        {data?.categories.map((name) => {
+          const list = services.filter((s) => s.category === name);
+          return (
+            <div key={name}>
+              <h2 className="h3 pb-3 pt-8">{name}</h2>
+              <div className="grid gap-4 xl:grid-cols-2">
+                {list.map((s) => (
+                  <ServiceCard key={s.id} service={s} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </>
   );
 };

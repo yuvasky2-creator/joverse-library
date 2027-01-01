@@ -54,11 +54,11 @@ const Order: React.FC = () => {
     );
 
   return (
-    <section id="order" className="silver section !scroll-mt-0">
-      <div className="wrap">
-        <h2 className="h2 max-w-[12em]">Ceritakan map yang mau kamu bangun</h2>
-        <p className="lead mt-4 max-w-[48ch] text-mid">Isi seperlunya. Kami susun jadi satu pesan yang tinggal ditempel di ticket Discord.</p>
-        <div className="mt-12 grid gap-x-16 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
+    <section id="order" className="wrap pb-6 pt-4">
+      <div className="panel p-4 sm:p-7 lg:p-8">
+        <h2 className="h2">Ceritakan map yang mau kamu bangun</h2>
+        <p className="mt-2 max-w-[58ch] text-mid">Isi seperlunya. Kami susun jadi satu pesan yang tinggal ditempel di ticket Discord.</p>
+        <div className="mt-6 grid gap-x-10 gap-y-7 lg:grid-cols-[1.25fr_1fr]">
           <form className="grid content-start gap-5 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
             <label className={service?.packages.length ? "" : "sm:col-span-2"}>
               <span className="label">Layanan</span>
@@ -97,15 +97,15 @@ const Order: React.FC = () => {
           </form>
           <div className="flex flex-col">
             <p className="label">Pesan kamu</p>
-            <pre className="flex-1 whitespace-pre-wrap break-words rounded bg-ink p-6 font-sans leading-relaxed text-white">{message}</pre>
+            <pre className="flex-1 whitespace-pre-wrap break-words rounded border border-line bg-ink/60 p-5 font-sans leading-relaxed">{message}</pre>
             <div className="mt-5 flex flex-wrap gap-3">
               {data && (
-                <a href={data.settings.discord} target="_blank" rel="noopener noreferrer" data-magnetic className="btn btn-main flex-1" onClick={copy}>
-                  Salin dan buka Discord <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                <a href={data.settings.discord} target="_blank" rel="noopener noreferrer" className="btn btn-main flex-1" onClick={copy}>
+                  Salin dan buka Discord <ArrowUpRight aria-hidden="true" />
                 </a>
               )}
-              <button type="button" className="btn btn-line !px-5" onClick={copy}>
-                <Copy className="h-5 w-5" aria-hidden="true" /> Salin saja
+              <button type="button" className="btn btn-line max-sm:flex-1" onClick={copy}>
+                <Copy aria-hidden="true" /> Salin saja
               </button>
             </div>
           </div>
@@ -137,31 +137,35 @@ export const Contact: React.FC = () => {
   return (
     <>
       <PageHead title="Mulai project">Order, harga, dan progres dibahas di ticket Discord supaya semuanya tercatat di satu tempat.</PageHead>
-      <div className="wrap pb-24">
-        {error && !data && <LoadError message={error} onRetry={reload} />}
-        <ul className="min-h-[7rem] border-t border-line">
-          {contacts.map(([label, text, href]) => (
-            <li key={href} className="border-b border-line">
-              <a href={href} target="_blank" rel="noopener noreferrer" className="group grid items-center gap-x-8 py-6 sm:grid-cols-[1fr_1.4fr_auto]">
-                <span className="big text-[clamp(1.6rem,3vw,2.6rem)]">{label}</span>
-                <span className="break-all text-mid">{text}</span>
-                <ArrowUpRight className="hidden h-7 w-7 transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 sm:block" aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {error && !data && (
+        <div className="wrap pb-6">
+          <LoadError message={error} onRetry={reload} />
+        </div>
+      )}
       <Order />
+      <ul className="wrap grid gap-4 pt-0 sm:grid-cols-2 lg:grid-cols-3">
+        {contacts.map(([label, text, href]) => (
+          <li key={href} className="sm:only:col-span-2 lg:only:col-span-3">
+            <a href={href} target="_blank" rel="noopener noreferrer" className="panel flex items-center justify-between gap-4 p-5">
+              <span className="min-w-0">
+                <span className="h3 block font-bold">{label}</span>
+                <span className="block break-words text-mid">{text}</span>
+              </span>
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-sky" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
       <section id="bayar" className="section">
-        <div className="wrap grid items-center gap-x-16 gap-y-12 md:grid-cols-[1.3fr_1fr]">
+        <div className="wrap grid items-center gap-x-16 gap-y-8 md:grid-cols-[1.4fr_1fr]">
           <div>
-            <h2 className="h2">Bayar lewat QRIS</h2>
-            <p className="mt-5 max-w-[52ch] text-mid">
+            <h2 className="h2 scan">Bayar lewat QRIS</h2>
+            <p className="mt-3 max-w-[60ch] text-mid">
               Transfer setelah harga disepakati di ticket. Pastikan nama penerima yang muncul adalah{" "}
               <strong className="text-text">Joverse Studio Developmen</strong>, lalu kirim bukti transfer di ticket yang sama.
             </p>
-            <p className="mt-4 max-w-[52ch] text-mid">Bisa dari GoPay, DANA, OVO, ShopeePay, BCA, Mandiri, BNI, BRI, dan aplikasi lain yang mendukung QRIS.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p className="mt-3 max-w-[60ch] text-mid">Bisa dari GoPay, DANA, OVO, ShopeePay, BCA, Mandiri, BNI, BRI, dan aplikasi lain yang mendukung QRIS.</p>
+            <div className="mt-6 flex flex-wrap gap-3 max-sm:[&>*]:flex-1">
               {s && (
                 <a
                   href={s.discord}
@@ -179,24 +183,24 @@ export const Contact: React.FC = () => {
                 </a>
               )}
               <a href={qris} download="qris-joverse-studio.jpg" className="btn btn-line">
-                <Download className="h-5 w-5" aria-hidden="true" /> Simpan QRIS
+                <Download aria-hidden="true" /> Simpan QRIS
               </a>
             </div>
           </div>
-          <img src={qris} alt="Kode QRIS Joverse Studio" width={450} height={450} loading="lazy" className="w-full max-w-[24rem] justify-self-center rounded bg-white p-5" />
+          <img src={qris} alt="Kode QRIS Joverse Studio" width={450} height={450} loading="lazy" className="w-full max-w-[17rem] rise justify-self-center md:justify-self-end rounded-lg bg-white p-4" />
         </div>
       </section>
       <section className="section border-t border-line">
-        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <h2 className="h2">Pertanyaan umum</h2>
+        <div className="wrap grid gap-6 lg:grid-cols-[1fr_2fr]">
+          <h2 className="h2 scan">Pertanyaan umum</h2>
           <div>
             {FAQ.map(([q, a]) => (
-              <details key={q} className="group border-t border-line first:border-t-0">
-                <summary className="h3 flex min-h-[5rem] cursor-pointer list-none items-center justify-between gap-5 py-5 font-bold [font-stretch:115%]">
+              <details key={q} className="rise group border-t border-line first:border-t-0">
+                <summary className="h3 flex min-h-[3.5rem] cursor-pointer list-none items-center justify-between gap-5 py-3 font-semibold">
                   {q}
-                  <Plus className="h-6 w-6 shrink-0 text-mid transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
+                  <Plus className="h-5 w-5 shrink-0 text-mid transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
                 </summary>
-                <p className="max-w-[60ch] pb-8 text-mid">{a}</p>
+                <p className="max-w-[60ch] pb-6 text-mid">{a}</p>
               </details>
             ))}
           </div>
