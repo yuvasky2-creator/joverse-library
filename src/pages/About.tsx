@@ -48,7 +48,7 @@ export const About: React.FC = () => {
             ))}
           </dl>
         </div>
-        <div className="shot mx-auto w-full max-w-[26rem] max-lg:mt-10">
+        <div className="shot depart mx-auto w-full max-w-[26rem] max-lg:mt-10">
           <img src={art} alt="Logo Joverse Studio" width={1024} height={1024} className="block h-auto w-full" />
         </div>
       </div>
@@ -58,7 +58,7 @@ export const About: React.FC = () => {
           <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {STEPS.map(([title, text], i) => (
               <li key={title} className="panel rise p-5">
-                <span className="grid h-10 w-10 place-items-center rounded bg-accent/10 font-bold text-sky" aria-hidden="true">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-accent/10 font-bold text-sky" aria-hidden="true">
                   {i + 1}
                 </span>
                 <h3 className="h3 mt-4">{title}</h3>

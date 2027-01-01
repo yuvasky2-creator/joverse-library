@@ -159,7 +159,7 @@ export const Contact: React.FC = () => {
       <section id="bayar" className="section">
         <div className="wrap grid items-center gap-x-16 gap-y-8 md:grid-cols-[1.4fr_1fr]">
           <div>
-            <h2 className="h2">Bayar lewat QRIS</h2>
+            <h2 className="h2 scan">Bayar lewat QRIS</h2>
             <p className="mt-3 max-w-[60ch] text-mid">
               Transfer setelah harga disepakati di ticket. Pastikan nama penerima yang muncul adalah{" "}
               <strong className="text-text">Joverse Studio Developmen</strong>, lalu kirim bukti transfer di ticket yang sama.
@@ -187,15 +187,15 @@ export const Contact: React.FC = () => {
               </a>
             </div>
           </div>
-          <img src={qris} alt="Kode QRIS Joverse Studio" width={450} height={450} loading="lazy" className="w-full max-w-[17rem] justify-self-center md:justify-self-end rounded-lg bg-white p-4" />
+          <img src={qris} alt="Kode QRIS Joverse Studio" width={450} height={450} loading="lazy" className="w-full max-w-[17rem] rise justify-self-center md:justify-self-end rounded-lg bg-white p-4" />
         </div>
       </section>
       <section className="section border-t border-line">
         <div className="wrap grid gap-6 lg:grid-cols-[1fr_2fr]">
-          <h2 className="h2">Pertanyaan umum</h2>
+          <h2 className="h2 scan">Pertanyaan umum</h2>
           <div>
             {FAQ.map(([q, a]) => (
-              <details key={q} className="group border-t border-line first:border-t-0">
+              <details key={q} className="rise group border-t border-line first:border-t-0">
                 <summary className="h3 flex min-h-[3.5rem] cursor-pointer list-none items-center justify-between gap-5 py-3 font-semibold">
                   {q}
                   <Plus className="h-5 w-5 shrink-0 text-mid transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />

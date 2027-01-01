@@ -134,7 +134,7 @@ export const Projects: React.FC = () => {
                         rel="noopener"
                         aria-label={`Lihat ${p.title}`}
                         title="Lihat"
-                        className="grid h-11 w-11 place-items-center rounded hover:bg-text/10"
+                        className="grid h-11 w-11 place-items-center rounded-full hover:bg-text/10"
                       >
                         <ExternalLink className="h-5 w-5" />
                       </a>

@@ -140,7 +140,7 @@ export const Reviews: React.FC = () => {
             ) : (
               <ul className="grid gap-4">
                 {(all ? reviews : reviews.slice(0, 4)).map((r) => (
-                  <li key={r.id} className="panel p-6">
+                  <li key={r.id} className="rise panel p-6">
                     <Stars value={r.rating} />
                     <p className="lead mt-3 max-w-[52ch] break-words">{r.comment}</p>
                     <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[0.95rem] text-mid">

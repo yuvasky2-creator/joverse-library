@@ -16,7 +16,7 @@ function useColumns(): number {
 }
 
 const Tile: React.FC<{ post: GalleryCard; sizes: string; eager: boolean }> = ({ post, sizes, eager }) => (
-  <Link href={`/galeri/${post.slug}`} morph className="panel group block p-2.5">
+  <Link href={`/galeri/${post.slug}`} morph style={{ "--vt": `karya-${post.slug}` } as React.CSSProperties} className="tile rise panel group block p-2.5">
     <span className="block">
       <span className="shot" style={{ aspectRatio: `${post.cover.width} / ${post.cover.height}` }}>
         <Picture photo={post.cover} alt="" sizes={sizes} eager={eager} />
@@ -28,7 +28,7 @@ const Tile: React.FC<{ post: GalleryCard; sizes: string; eager: boolean }> = ({ 
             className="absolute inset-0 opacity-0 !transition-opacity !duration-500 group-hover:opacity-100"
           />
         )}
-        <span className="absolute bottom-3 right-3 rounded bg-ink/85 px-2.5 py-1 text-[0.9rem] font-semibold text-text">{post.count} foto</span>
+        <span className="absolute bottom-3 right-3 rounded-full bg-ink/85 px-2.5 py-1 text-[0.9rem] font-semibold text-text">{post.count} foto</span>
       </span>
       <span className="block p-4">
         <h3 className="h3">{post.title}</h3>

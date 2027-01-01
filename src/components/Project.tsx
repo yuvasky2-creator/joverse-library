@@ -41,7 +41,7 @@ export const Picture: React.FC<{ photo: Photo | null; alt: string; sizes: string
 
 /** Semua kartu project berukuran sama. */
 export const ProjectTile: React.FC<{ project: ProjectCard; eager?: boolean }> = ({ project: p, eager }) => (
-  <Link href={`/portofolio/${p.slug}`} morph className={`panel group grid min-w-0 grid-rows-[auto_1fr] p-2 ${eager ? "" : "rise"}`}>
+  <Link href={`/portofolio/${p.slug}`} morph style={{ "--vt": `kartu-${p.slug}` } as React.CSSProperties} className={`tile panel group grid min-w-0 grid-rows-[auto_1fr] p-2 ${eager ? "enter" : "rise"}`}>
     <span className="shot aspect-video">
       <Picture photo={p.cover} alt="" category={p.category} sizes="(min-width: 1280px) 22rem, (min-width: 640px) 50vw, 92vw" eager={eager} />
     </span>

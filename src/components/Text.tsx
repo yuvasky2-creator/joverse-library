@@ -28,7 +28,7 @@ export const PageHead: React.FC<{ title: string; children?: React.ReactNode }> =
 export const SectionHead: React.FC<{ title: string; text?: string; children?: React.ReactNode }> = ({ title, text, children }) => (
   <div className="mb-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-1 lg:mb-7">
     <div>
-      <h2 className="h2">{title}</h2>
+      <h2 className="h2 scan">{title}</h2>
       {text && <p className="mt-2 max-w-[56ch] text-mid">{text}</p>}
     </div>
     {children}

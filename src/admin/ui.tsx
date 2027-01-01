@@ -67,7 +67,7 @@ export const Modal: React.FC<{
     >
       <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-line bg-white px-5 py-3 sm:px-7">
         <h2 className="text-xl">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Tutup" className="-mr-2 grid h-11 w-11 place-items-center rounded hover:bg-text/10">
+        <button type="button" onClick={onClose} aria-label="Tutup" className="-mr-2 grid h-11 w-11 place-items-center rounded-full hover:bg-text/10">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -241,7 +241,7 @@ export const Switch: React.FC<{ label: string; hint?: string; checked: boolean; 
 }) => (
   <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-3">
     <input type="checkbox" role="switch" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-    <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-text/40 transition-colors after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-accent peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky" />
+    <span aria-hidden="true" className="switch peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky" />
     <span>
       <span className="font-semibold">{label}</span>
       {hint && <span className="block text-[0.95rem] leading-snug text-mid">{hint}</span>}
@@ -289,7 +289,7 @@ export const IconButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> 
     type="button"
     aria-label={label}
     title={label}
-    className={`grid h-11 w-11 shrink-0 place-items-center rounded transition-colors hover:bg-text/10 disabled:opacity-30 ${className}`}
+    className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-text/10 disabled:opacity-30 ${className}`}
     {...props}
   />
 );

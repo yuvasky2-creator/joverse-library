@@ -74,14 +74,14 @@ const Prices: React.FC = () => {
                         <Picture photo={s.thumbnail} alt="" sizes="9rem" />
                       </span>
                     ) : (
-                      render && <img src={render} alt="" width={1100} height={900} loading="lazy" className="h-full w-full object-contain p-1.5 transition-transform duration-500 group-hover:scale-[1.04]" />
+                      render && <img src={render} alt="" width={1100} height={900} loading="lazy" className="h-full w-full float object-contain p-1.5" />
                     )}
                   </span>
                   <span className="flex min-w-0 flex-1 items-center justify-between gap-2 py-2 pl-4 pr-2 sm:pr-4">
                     <span>
                       <h3 className="h3 flex flex-wrap items-center gap-2">
                         {s.title}
-                        {s.label && <span className="rounded bg-accent px-2 py-1 text-[0.8rem] leading-none text-ink">{s.label}</span>}
+                        {s.label && <span className="rounded-full bg-accent px-2 py-1 text-[0.8rem] leading-none text-ink">{s.label}</span>}
                       </h3>
                       <span className="mt-1 block tabular-nums text-[0.9rem] text-mid min-[360px]:whitespace-nowrap">{priceText(s)}</span>
                     </span>
@@ -103,7 +103,7 @@ const Capabilities: React.FC = () => {
     <section className="section border-t border-line">
       <div className="wrap grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]">
         <div>
-          <h2 className="h2">{settings?.introTitle}</h2>
+          <h2 className="h2 scan">{settings?.introTitle}</h2>
           <p className="mt-4 whitespace-pre-line text-mid">{settings?.introText}</p>
           <Link href="/tentang" className="link mt-4">
             Tentang studio <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -111,7 +111,7 @@ const Capabilities: React.FC = () => {
         </div>
         <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
           {CAPABILITIES.map(([title, text]) => (
-            <li key={title} className="border-l border-line pl-5">
+            <li key={title} className="rise border-l border-line pl-5">
               <h3 className="h3">{title}</h3>
               <p className="mt-1.5 text-[0.95rem] text-mid">{text}</p>
             </li>
@@ -145,7 +145,7 @@ export const Closing: React.FC = () => {
   return (
     <section className="section border-t border-line">
       <div className="wrap">
-        <div className="panel relative isolate overflow-hidden px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
+        <div className="rise panel relative isolate overflow-hidden px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(34rem_20rem_at_88%_50%,rgb(255_255_255/0.14),transparent_70%)]" />
           <img src={emblem} alt="" width={1100} height={1100} loading="lazy" className="absolute right-10 top-1/2 -z-10 hidden w-[16rem] -translate-y-1/2 md:block lg:right-16" />
           <h2 className="h1">Punya ide map? Kita bangun.</h2>

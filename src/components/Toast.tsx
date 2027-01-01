@@ -37,8 +37,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {toast && (
           <p
             key={toast.id}
-            style={{ animation: "toast 0.45s var(--out)" }}
-            className="flex max-w-md items-start gap-3 rounded border border-line bg-raised px-5 py-3.5 font-semibold leading-snug shadow-2xl"
+            className="toast relative flex max-w-md items-start gap-3 overflow-hidden rounded border border-line bg-raised px-5 py-3.5 font-semibold leading-snug shadow-2xl"
           >
             {toast.isError ? (
               <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-red" aria-hidden="true" />
@@ -46,6 +45,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               <Check className="mt-0.5 h-5 w-5 shrink-0 text-green" aria-hidden="true" />
             )}
             {toast.message}
+            <span aria-hidden="true" className="toast-time" style={{ animationDuration: toast.isError ? "8s" : "4.5s" }} />
           </p>
         )}
       </div>

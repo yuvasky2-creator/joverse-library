@@ -27,7 +27,7 @@ const Viewer: React.FC<{ photos: Photo[]; title: string; index: number; onMove: 
     return () => el?.close();
   }, []);
 
-  const square = "grid h-12 w-12 place-items-center rounded";
+  const square = "grid h-12 w-12 place-items-center rounded-full";
   return (
     <dialog
       ref={dialog}
@@ -144,7 +144,7 @@ export const PhotoStory: React.FC<{ photos: Photo[]; title: string }> = ({ photo
             // Foto tegak yang berdiri sendiri dibatasi supaya tetap muat di layar.
             const alone = row.length === 1 && (ratio < 1.2 || photo.width < 1000);
             return (
-              <figure key={photo.id} className={`min-w-0 ${alone ? `w-full ${ratio < 1.2 ? "max-w-2xl" : "lg:max-w-[calc((100%-3rem)*0.5745)]"}` : ""}`} style={{ flex: alone ? undefined : `${ratio} 1 0%` }}>
+              <figure key={photo.id} className={`rise min-w-0 ${alone ? `w-full ${ratio < 1.2 ? "max-w-2xl" : "lg:max-w-[calc((100%-3rem)*0.5745)]"}` : ""}`} style={{ flex: alone ? undefined : `${ratio} 1 0%` }}>
                 <button type="button" data-photo={at} onClick={() => show(at)} aria-label={`Buka foto ${at + 1}${photo.caption ? `: ${photo.caption}` : ""}`} className="group block w-full cursor-zoom-in">
                   <span className="shot" style={{ aspectRatio: `${ratio}` }}>
                     <img

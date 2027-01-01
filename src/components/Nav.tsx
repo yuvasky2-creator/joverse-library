@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, SlidersHorizontal, X } from "lucide-react";
+import { Settings } from "./Settings";
+import { Slider } from "./Slider";
 import { useSite } from "@/lib/data";
+import { reducedMotion } from "@/lib/motion";
 import { Link, usePath } from "@/lib/router";
 
 const LINKS: [string, string][] = [
@@ -17,14 +20,19 @@ const isActive = (href: string, path: string) => (href === "/" ? path === "/" : 
 
 const Brand: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
   <Link href="/" onClick={onClick} className="flex min-h-[2.75rem] items-center gap-3">
-    <img src="/logo-mark.webp" alt="" width={96} height={96} className="h-9 w-9 rounded" />
+    <img src="/logo-mark.webp" alt="" width={96} height={96} className="h-9 w-9 rounded-full" />
     <span className="whitespace-nowrap text-base font-bold leading-none tracking-tight max-[359px]:sr-only">Joverse Studio</span>
   </Link>
 );
 
 /** Menu layar penuh di HP. */
-const Sheet: React.FC<{ path: string; onClose: () => void }> = ({ path, onClose }) => {
+const Sheet: React.FC<{ path: string; onClose: () => void; onTune: () => void }> = ({ path, onClose, onTune }) => {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Menu menutup kembali ke tombolnya. Saat pindah halaman, sapuan halaman yang menggantikan.
+  const shrink = () => {
+    if (reducedMotion() || !dialog.current) return onClose();
+    dialog.current.animate({ clipPath: ["circle(150% at 100% 0)", "circle(0% at calc(100% - 2.5rem) 2.5rem)"] }, { duration: 320, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" }).finished.then(onClose, onClose);
+  };
   const discord = useSite().data?.settings.discord;
   useEffect(() => {
     const el = dialog.current;
@@ -32,28 +40,32 @@ const Sheet: React.FC<{ path: string; onClose: () => void }> = ({ path, onClose 
     return () => el?.close();
   }, []);
   return createPortal(
-    <dialog ref={dialog} aria-label="Menu" onCancel={onClose} className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-ink text-text">
+    <dialog ref={dialog} aria-label="Menu" onCancel={(e) => { e.preventDefault(); shrink(); }} className="sheet m-0 h-[100dvh] max-h-none w-screen max-w-none bg-ink text-text">
       <div className="flex min-h-full flex-col gap-6 p-5">
         <div className="flex items-center justify-between">
           <Brand onClick={onClose} />
-          <button type="button" onClick={onClose} aria-label="Tutup menu" className="btn btn-line w-12 !px-0">
+          <button type="button" onClick={shrink} aria-label="Tutup menu" className="btn btn-line w-12 !px-0">
             <X aria-hidden="true" />
           </button>
         </div>
         <nav aria-label="Semua halaman" className="grid gap-1.5">
-          {LINKS.map(([href, label]) => (
+          {LINKS.map(([href, label], i) => (
             <Link
               key={href}
               href={href}
               onClick={onClose}
               aria-current={isActive(href, path) ? "page" : undefined}
-              className="flex min-h-[3.5rem] items-center rounded px-4 text-xl font-semibold text-mid aria-[current]:bg-text/[0.09] aria-[current]:text-text"
+              style={{ "--i": i } as React.CSSProperties}
+              className="enter flex min-h-[3.5rem] items-center rounded-full px-5 text-xl font-semibold text-mid aria-[current]:bg-accent aria-[current]:text-ink"
             >
               {label}
             </Link>
           ))}
         </nav>
         <div className="mt-auto grid gap-3">
+          <button type="button" className="btn btn-line" onClick={() => { onClose(); onTune(); }}>
+            <SlidersHorizontal aria-hidden="true" /> Atur tampilan
+          </button>
           <Link href="/kontak#order" onClick={onClose} className="btn btn-main">
             Order map
           </Link>
@@ -73,12 +85,15 @@ const Sheet: React.FC<{ path: string; onClose: () => void }> = ({ path, onClose 
 export const Nav: React.FC = () => {
   const path = usePath();
   const [open, setOpen] = useState(false);
+  const [tuning, setTuning] = useState(false);
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 lg:top-4">
+      <div className="progress" aria-hidden="true" />
       <div className="wrap !px-3 sm:!px-8">
-        <div className="glass pointer-events-auto flex items-center justify-between gap-4 rounded-lg p-2 pl-3" style={{ viewTransitionName: "nav" } as React.CSSProperties}>
+        <div className="glass pointer-events-auto flex items-center justify-between gap-4 rounded-full p-2 pl-3" style={{ viewTransitionName: "nav" } as React.CSSProperties}>
           <Brand />
-          <nav aria-label="Utama" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Utama" className="slide-box hidden items-center gap-1 lg:flex">
+            <Slider value={path} />
             {LINKS.map(([href, label]) => {
               const active = isActive(href, path);
               return (
@@ -86,11 +101,8 @@ export const Nav: React.FC = () => {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className="relative isolate flex min-h-[2.75rem] items-center rounded px-4 text-[0.95rem] font-semibold text-mid transition-colors hover:text-text aria-[current]:text-text"
+                  className="relative flex min-h-[2.75rem] items-center rounded-full px-4 text-[0.95rem] font-semibold text-mid transition-colors hover:text-text aria-[current]:text-ink"
                 >
-                  {active && (
-                    <span aria-hidden="true" className="absolute inset-0 -z-10 rounded bg-text/[0.11]" style={{ viewTransitionName: "nav-pill" } as React.CSSProperties} />
-                  )}
                   {label}
                 </Link>
               );
@@ -100,13 +112,17 @@ export const Nav: React.FC = () => {
             <Link href="/kontak#order" className="btn btn-main btn-sm">
               Order map
             </Link>
+            <button type="button" aria-haspopup="dialog" aria-label="Atur tampilan" title="Atur tampilan" onClick={() => setTuning(true)} className="btn btn-line btn-sm w-11 !px-0 max-lg:hidden">
+              <SlidersHorizontal aria-hidden="true" />
+            </button>
             <button type="button" aria-haspopup="dialog" aria-label="Buka menu" onClick={() => setOpen(true)} className="btn btn-line btn-sm w-11 !px-0 lg:hidden">
               <Menu aria-hidden="true" />
             </button>
           </div>
         </div>
       </div>
-      {open && <Sheet path={path} onClose={() => setOpen(false)} />}
+      {open && <Sheet path={path} onClose={() => setOpen(false)} onTune={() => setTuning(true)} />}
+      {tuning && <Settings onClose={() => setTuning(false)} />}
     </header>
   );
 };

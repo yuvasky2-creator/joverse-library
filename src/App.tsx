@@ -1,7 +1,10 @@
 import React, { Suspense, lazy, useLayoutEffect } from "react";
+import { Field } from "@/components/Field";
 import { Footer, Nav } from "@/components/Nav";
 import { PageHead } from "@/components/Text";
 import { ToastProvider } from "@/components/Toast";
+import { useSiteMotion } from "@/lib/motion";
+import { usePrefs } from "@/lib/prefs";
 import { Link, usePageMeta, usePath } from "@/lib/router";
 import { About } from "@/pages/About";
 import { Contact } from "@/pages/Contact";
@@ -56,6 +59,8 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { fai
 const Site: React.FC<{ path: string }> = ({ path }) => {
   const Page = PAGES[path] ?? NotFound;
   const [, kind, slug] = path.match(/^\/(portofolio|galeri)\/([\w-]+)$/) ?? [];
+  useSiteMotion();
+  const { motion, field } = usePrefs();
   // Menandai halaman publik untuk pengaturan ukuran di monitor lebar.
   useLayoutEffect(() => {
     const { classList } = document.documentElement;
@@ -67,7 +72,9 @@ const Site: React.FC<{ path: string }> = ({ path }) => {
       <a href="#konten" className="btn btn-main fixed left-4 top-4 z-50 -translate-y-24 focus:translate-y-0">
         Langsung ke isi
       </a>
-      <div className="aura" aria-hidden="true" />
+      <div className="aura" aria-hidden="true">
+        {motion && field && <Field />}
+      </div>
       <Nav />
       <main id="konten" tabIndex={-1} className="min-h-[70svh] outline-none">
         {kind === "portofolio" ? <ProjectPage key={slug} slug={slug} /> : kind === "galeri" ? <PostPage key={slug} slug={slug} /> : <Page />}

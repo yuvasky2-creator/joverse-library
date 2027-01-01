@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Project } from "../../shared/content";
 import { PhotoStory } from "@/components/Photos";
 import { Picture, ProjectTile } from "@/components/Project";
+import { Slider } from "@/components/Slider";
 import { LoadError, PageHead, SplitText } from "@/components/Text";
 import { useData } from "@/lib/api";
 import { useProjects } from "@/lib/data";
@@ -24,9 +25,11 @@ export const Portfolio: React.FC = () => {
       <div className="wrap pb-14 lg:pb-20">
         <h2 className="sr-only">Daftar karya</h2>
         {categories.length > 1 && (
-          <div role="group" aria-label="Saring kategori" className="mb-6 flex flex-wrap gap-2">
+          <div role="group" aria-label="Saring kategori" className="slide-box mb-6 flex flex-wrap gap-2.5">
+            <Slider value={filter} />
             {["", ...categories].map((c) => (
-              <button key={c} type="button" className="chip" aria-pressed={filter === c} onClick={() => transition(() => setFilter(c))}>
+              <button key={c} type="button" className="chip" aria-pressed={filter === c} onClick={() => transition(() => setFilter(c), "filter")}>
+                
                 {c || "Semua"}
               </button>
             ))}
@@ -133,7 +136,7 @@ export const ProjectPage: React.FC<{ slug: string }> = ({ slug }) => {
 
       {full?.next && (
         <div className="wrap pb-14 lg:pb-20">
-          <Link href={`/portofolio/${full.next.slug}`} className="panel group flex items-center justify-between gap-6 p-5 lg:px-8 lg:py-6">
+          <Link href={`/portofolio/${full.next.slug}`} className="panel rise group flex items-center justify-between gap-6 p-5 lg:px-8 lg:py-6">
             <span>
               <span className="text-mid">Project berikutnya</span>
               <span className="h2 mt-1 block break-words font-bold">{full.next.title}</span>

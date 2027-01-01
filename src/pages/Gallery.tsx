@@ -5,12 +5,14 @@ import type { GalleryCard, GalleryPost } from "../../shared/content";
 import { GalleryEmpty, GalleryWall } from "@/components/GalleryWall";
 import { PhotoStory } from "@/components/Photos";
 import { Picture } from "@/components/Project";
+import { Slider } from "@/components/Slider";
 import { LoadError, PageHead, SplitText } from "@/components/Text";
 import { useToast } from "@/components/Toast";
 import { errorText, get, post, useData } from "@/lib/api";
 import { useProjects } from "@/lib/data";
 import type { GalleryPage } from "@/lib/data";
 import { galleryLabel } from "@/lib/format";
+import { transition } from "@/lib/motion";
 import { Link, usePageMeta } from "@/lib/router";
 
 export const Gallery: React.FC = () => {
@@ -45,9 +47,11 @@ export const Gallery: React.FC = () => {
       <PageHead title="Galeri">Foto karya studio: map, lingkungan, model 3D, dan aset. Buka satu karya untuk melihat semua fotonya.</PageHead>
       <div className="wrap pb-14 lg:pb-20">
         <h2 className="sr-only">Daftar karya</h2>
-        <div role="group" aria-label="Saring kategori" className="mb-6 flex flex-wrap gap-2">
+        <div role="group" aria-label="Saring kategori" className="slide-box mb-6 flex flex-wrap gap-2.5">
+            <Slider value={category} />
           {["", ...GALLERY_CATEGORIES].map((c) => (
-            <button key={c} type="button" className="chip" aria-pressed={category === c} onClick={() => setCategory(c)}>
+            <button key={c} type="button" className="chip" aria-pressed={category === c} onClick={() => transition(() => setCategory(c), "filter")}>
+              
               {c ? galleryLabel(c) : "Semua"}
             </button>
           ))}
@@ -148,7 +152,7 @@ export const PostPage: React.FC<{ slug: string }> = ({ slug }) => {
             {p.tags.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tag">
                 {p.tags.map((t) => (
-                  <li key={t} className="rounded border border-line px-3 py-1 text-[0.95rem] text-mid">
+                  <li key={t} className="rounded-full border border-line px-3 py-1 text-[0.95rem] text-mid">
                     {t}
                   </li>
                 ))}

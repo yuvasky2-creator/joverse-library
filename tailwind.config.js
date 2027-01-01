@@ -17,7 +17,7 @@ export default {
         green: "#6fe0ae",
       },
       fontFamily: { sans: ["Archivo", "system-ui", "sans-serif"] },
-      borderRadius: { DEFAULT: "10px", lg: "18px" },
+      borderRadius: { DEFAULT: "16px", lg: "28px" },
     },
   },
   plugins: [],

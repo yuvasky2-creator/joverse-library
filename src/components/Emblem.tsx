@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import still from "@/assets/brand/emblem.webp";
 import { reducedMotion } from "@/lib/motion";
+import { getPrefs } from "@/lib/prefs";
 import type { Emblem as Scene } from "@/three/emblem";
 
 /** Perangkat hemat data atau sangat lemah cukup memakai gambar diam. */
 function canRun3D(): boolean {
   const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  if (reducedMotion() || device.connection?.saveData || (device.deviceMemory ?? 8) < 3) return false;
+  if (reducedMotion() || !getPrefs().logo || device.connection?.saveData || (device.deviceMemory ?? 8) < 3) return false;
   const probe = document.createElement("canvas").getContext("webgl2");
   probe?.getExtension("WEBGL_lose_context")?.loseContext();
   return Boolean(probe);

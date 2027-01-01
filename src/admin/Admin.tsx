@@ -353,7 +353,7 @@ const Shell: React.FC<{ path: string; owner: string; onLogout: () => void }> = (
               <img src="/logo-mark.webp" alt="" width={96} height={96} className="h-10 w-10 rounded" />
               <span className="font-bold leading-tight [font-stretch:115%]">Panel Owner</span>
             </Link>
-            <button type="button" className="grid h-11 w-11 place-items-center rounded hover:bg-white/10 lg:hidden" aria-expanded={open} aria-controls="menu-admin" aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen(!open)}>
+            <button type="button" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10 lg:hidden" aria-expanded={open} aria-controls="menu-admin" aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen(!open)}>
               {open ? <X /> : <Menu />}
             </button>
           </div>
@@ -364,7 +364,7 @@ const Shell: React.FC<{ path: string; owner: string; onLogout: () => void }> = (
                 href={href}
                 onClick={() => setOpen(false)}
                 aria-current={href === current ? "page" : undefined}
-                className="mb-1 flex min-h-[2.9rem] items-center gap-3 rounded px-3 font-semibold text-[#a6a7af] hover:bg-white/[0.07] hover:text-white aria-[current]:bg-accent aria-[current]:text-white"
+                className="mb-1 flex min-h-[2.9rem] items-center gap-3 rounded-full px-4 font-semibold text-[#a6a7af] hover:bg-white/[0.07] hover:text-white aria-[current]:bg-[linear-gradient(#fff,#d2d3da)] aria-[current]:text-[#111114]"
               >
                 <Icon className="h-5 w-5" aria-hidden="true" /> {label}
               </Link>

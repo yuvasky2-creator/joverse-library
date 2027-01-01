@@ -31,6 +31,8 @@ Tanpa database, website publik tetap tampil dengan isi awal, tetapi panel Owner 
   - `_legacy.ts`: pemindahan data lama dari channel Discord. Jangan hapus pesan snapshot di sana sebelum pemindahan selesai.
 - `src/`: React, TypeScript, Tailwind. `src/admin/` dimuat terpisah dan hanya untuk panel Owner.
 - `src/three/emblem.ts`: logo Joverse 3D di beranda. Bentuknya ada di `src/three/mark.ts`, dijiplak dari gambar logo. `src/assets/brand/emblem.webp` adalah gambar diam dari sudut yang sama, tampil sebelum 3D siap dan di perangkat yang lemah. Kalau bentuk atau kamera 3D diubah, buat ulang gambarnya.
+- `src/lib/motion.ts`: semua gerak halaman publik (muncul saat digulir, kartu miring, efek klik, perpindahan halaman). `src/lib/prefs.ts` menyimpan pilihan pengunjung dari pop up Tampilan.
+- `src/components/Field.tsx`: latar hidup di belakang halaman.
 - `src/assets/render/`: maket tiap jenis map, dipakai selama belum ada gambar dari Owner atau Roblox.
 - `vercel.json`: rewrite dan security header. Host gambar baru harus ditambahkan ke `img-src`.
 

@@ -11,21 +11,21 @@ const ServiceCard: React.FC<{ service: Service }> = ({ service: s }) => {
   const [open, setOpen] = useState(false);
   const render = serviceRender(s.id);
   return (
-    <section id={s.id} aria-labelledby={`${s.id}-judul`} className="panel flex flex-col p-4 sm:p-6">
+    <section id={s.id} aria-labelledby={`${s.id}-judul`} className="rise panel flex flex-col p-4 sm:p-6">
       <div className="flex gap-4 sm:gap-6">
         {(s.thumbnail || render) && (
           <div className="stage relative aspect-square w-[5.5rem] shrink-0 self-start overflow-hidden rounded sm:aspect-[5/4] sm:w-[11rem] [&_img]:h-full [&_img]:w-full [&_img]:object-cover">
             {s.thumbnail ? (
               <Picture photo={s.thumbnail} alt={s.title} sizes="11rem" />
             ) : (
-              <img src={render} alt="" width={1100} height={900} loading="lazy" className="!object-contain p-1.5" />
+              <img src={render} alt="" width={1100} height={900} loading="lazy" className="float !object-contain p-1.5" />
             )}
           </div>
         )}
         <div className="min-w-0 self-center">
           <h3 id={`${s.id}-judul`} className="h2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {s.title}
-            {s.label && <span className="rounded bg-accent px-2.5 py-1.5 text-[0.8rem] leading-none tracking-normal text-ink">{s.label}</span>}
+            {s.label && <span className="rounded-full bg-accent px-2.5 py-1.5 text-[0.8rem] leading-none tracking-normal text-ink">{s.label}</span>}
           </h3>
           <p className="mt-1.5 whitespace-pre-line text-[0.95rem] text-mid">{s.description}</p>
         </div>
@@ -48,7 +48,7 @@ const ServiceCard: React.FC<{ service: Service }> = ({ service: s }) => {
               Yang kamu dapat
               <ChevronDown className={`h-5 w-5 text-mid transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
             </button>
-            <ul className={`mt-1 gap-x-6 gap-y-2 pb-3 sm:mt-5 sm:grid sm:grid-cols-2 sm:pb-0 ${open ? "grid" : "hidden"}`}>
+            <ul className={`mt-1 gap-x-6 gap-y-2 pb-3 sm:mt-5 sm:grid sm:grid-cols-2 sm:pb-0 ${open ? "unfold grid" : "hidden"}`}>
               {s.features.map((f) => (
                 <li key={f} className="flex gap-2.5 text-[0.95rem] leading-snug">
                   <Check className="mt-px h-[1.15rem] w-[1.15rem] shrink-0 text-sky" aria-hidden="true" />
