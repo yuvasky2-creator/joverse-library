@@ -17,8 +17,8 @@ const isActive = (href: string, path: string) => (href === "/" ? path === "/" : 
 
 const Brand: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
   <Link href="/" onClick={onClick} className="flex min-h-[2.75rem] items-center gap-3">
-    <img src="/logo-mark.webp" alt="" width={96} height={96} className="h-10 w-10 rounded" />
-    <span className="whitespace-nowrap text-[1.05rem] font-bold leading-none tracking-tight max-[359px]:sr-only">Joverse Studio</span>
+    <img src="/logo-mark.webp" alt="" width={96} height={96} className="h-9 w-9 rounded" />
+    <span className="whitespace-nowrap text-base font-bold leading-none tracking-tight max-[359px]:sr-only">Joverse Studio</span>
   </Link>
 );
 
@@ -75,7 +75,7 @@ export const Nav: React.FC = () => {
   const [open, setOpen] = useState(false);
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 lg:top-4">
-      <div className="mx-auto w-full max-w-[78rem] px-3 sm:px-8">
+      <div className="mx-auto w-full max-w-[94rem] px-3 sm:px-8">
         <div className="glass pointer-events-auto flex items-center justify-between gap-4 rounded-lg p-2 pl-3" style={{ viewTransitionName: "nav" } as React.CSSProperties}>
           <Brand />
           <nav aria-label="Utama" className="hidden items-center gap-1 lg:flex">
@@ -86,7 +86,7 @@ export const Nav: React.FC = () => {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className="relative isolate flex min-h-[2.75rem] items-center rounded px-4 font-semibold text-mid transition-colors hover:text-text aria-[current]:text-text"
+                  className="relative isolate flex min-h-[2.75rem] items-center rounded px-4 text-[0.95rem] font-semibold text-mid transition-colors hover:text-text aria-[current]:text-text"
                 >
                   {active && (
                     <span aria-hidden="true" className="absolute inset-0 -z-10 rounded bg-text/[0.11]" style={{ viewTransitionName: "nav-pill" } as React.CSSProperties} />
@@ -115,8 +115,8 @@ export const Footer: React.FC = () => {
   const settings = useSite().data?.settings;
   const outside = settings ? [{ label: "Discord", value: settings.discord }, ...settings.socials] : [];
   return (
-    <footer className="border-t border-line py-12">
-      <div className="wrap grid gap-x-10 gap-y-8 md:grid-cols-[1.6fr_1fr_auto]">
+    <footer className="border-t border-line py-10 text-[0.95rem]">
+      <div className="wrap grid gap-x-16 gap-y-8 md:grid-cols-[1.6fr_1fr_auto]">
         <div>
           <Brand />
           <p className="mt-3 max-w-[38ch] text-mid">{settings?.footerText}</p>

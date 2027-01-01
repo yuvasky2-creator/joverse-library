@@ -70,7 +70,7 @@ export const GalleryEmpty: React.FC<{ projects: ProjectCard[]; filtered?: boolea
         <h3 className="h2">{filtered ? "Belum ada karya di kategori ini" : "Foto galeri sedang disiapkan"}</h3>
         {shown.length > 0 && <p className="mt-2 text-mid">Sambil menunggu, lihat map yang sudah rilis.</p>}
       </div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {shown.map((p) => (
           <ProjectTile key={p.slug} project={p} />
         ))}

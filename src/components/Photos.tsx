@@ -135,16 +135,16 @@ export const PhotoStory: React.FC<{ photos: Photo[]; title: string }> = ({ photo
 
   let index = -1;
   return (
-    <div ref={root} className="grid gap-4 lg:gap-6">
+    <div ref={root} className="grid gap-4">
       {toRows(photos).map((row) => (
-        <div key={row[0].id} className="flex flex-col gap-4 sm:flex-row lg:gap-6">
+        <div key={row[0].id} className="flex flex-col gap-4 sm:flex-row">
           {row.map((photo) => {
             const at = ++index;
             const ratio = photo.width / photo.height;
             // Foto tegak yang berdiri sendiri dibatasi supaya tetap muat di layar.
             const alone = row.length === 1 && (ratio < 1.2 || photo.width < 1000);
             return (
-              <figure key={photo.id} className={`min-w-0 ${alone ? "mx-auto w-full max-w-2xl" : ""}`} style={{ flex: alone ? undefined : `${ratio} 1 0%` }}>
+              <figure key={photo.id} className={`min-w-0 ${alone ? `w-full ${ratio < 1.2 ? "max-w-2xl" : "max-w-[50rem]"}` : ""}`} style={{ flex: alone ? undefined : `${ratio} 1 0%` }}>
                 <button type="button" data-photo={at} onClick={() => show(at)} aria-label={`Buka foto ${at + 1}${photo.caption ? `: ${photo.caption}` : ""}`} className="group block w-full cursor-zoom-in">
                   <span className="shot" style={{ aspectRatio: `${ratio}` }}>
                     <img

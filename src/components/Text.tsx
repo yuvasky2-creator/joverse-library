@@ -17,16 +17,16 @@ export const SplitText: React.FC<{ children: string }> = ({ children }) => (
 );
 
 export const PageHead: React.FC<{ title: string; children?: React.ReactNode }> = ({ title, children }) => (
-  <div className="wrap pb-9 pt-32 lg:pb-12 lg:pt-40">
+  <div className="wrap pb-7 pt-28 lg:pb-8 lg:pt-32">
     <h1 className="h1 max-w-[18em]">
       <SplitText>{title}</SplitText>
     </h1>
-    {children && <p className="lead enter mt-4 max-w-[58ch] text-mid">{children}</p>}
+    {children && <p className="lead enter mt-3 max-w-[64ch] text-mid">{children}</p>}
   </div>
 );
 
 export const SectionHead: React.FC<{ title: string; text?: string; children?: React.ReactNode }> = ({ title, text, children }) => (
-  <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-2 lg:mb-10">
+  <div className="mb-5 flex flex-wrap items-end justify-between gap-x-10 gap-y-1 lg:mb-7">
     <div>
       <h2 className="h2">{title}</h2>
       {text && <p className="mt-2 max-w-[56ch] text-mid">{text}</p>}

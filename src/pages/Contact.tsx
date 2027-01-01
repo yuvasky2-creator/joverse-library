@@ -55,10 +55,10 @@ const Order: React.FC = () => {
 
   return (
     <section id="order" className="wrap pb-6 pt-4">
-      <div className="panel p-5 sm:p-8 lg:p-10">
+      <div className="panel p-4 sm:p-7 lg:p-8">
         <h2 className="h2">Ceritakan map yang mau kamu bangun</h2>
         <p className="mt-2 max-w-[58ch] text-mid">Isi seperlunya. Kami susun jadi satu pesan yang tinggal ditempel di ticket Discord.</p>
-        <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-[1.25fr_1fr]">
+        <div className="mt-6 grid gap-x-10 gap-y-7 lg:grid-cols-[1.25fr_1fr]">
           <form className="grid content-start gap-5 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
             <label className={service?.packages.length ? "" : "sm:col-span-2"}>
               <span className="label">Layanan</span>
@@ -143,7 +143,7 @@ export const Contact: React.FC = () => {
         </div>
       )}
       <Order />
-      <ul className="wrap grid gap-5 pt-0 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="wrap grid gap-4 pt-0 sm:grid-cols-2 lg:grid-cols-3">
         {contacts.map(([label, text, href]) => (
           <li key={href} className="sm:only:col-span-2 lg:only:col-span-3">
             <a href={href} target="_blank" rel="noopener noreferrer" className="panel flex items-center justify-between gap-4 p-5">
@@ -160,12 +160,12 @@ export const Contact: React.FC = () => {
         <div className="wrap grid items-center gap-x-16 gap-y-8 md:grid-cols-[1.4fr_1fr]">
           <div>
             <h2 className="h2">Bayar lewat QRIS</h2>
-            <p className="mt-5 max-w-[52ch] text-mid">
+            <p className="mt-3 max-w-[60ch] text-mid">
               Transfer setelah harga disepakati di ticket. Pastikan nama penerima yang muncul adalah{" "}
               <strong className="text-text">Joverse Studio Developmen</strong>, lalu kirim bukti transfer di ticket yang sama.
             </p>
-            <p className="mt-4 max-w-[52ch] text-mid">Bisa dari GoPay, DANA, OVO, ShopeePay, BCA, Mandiri, BNI, BRI, dan aplikasi lain yang mendukung QRIS.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p className="mt-3 max-w-[60ch] text-mid">Bisa dari GoPay, DANA, OVO, ShopeePay, BCA, Mandiri, BNI, BRI, dan aplikasi lain yang mendukung QRIS.</p>
+            <div className="mt-6 flex flex-wrap gap-3 max-sm:[&>*]:flex-1">
               {s && (
                 <a
                   href={s.discord}
@@ -187,16 +187,16 @@ export const Contact: React.FC = () => {
               </a>
             </div>
           </div>
-          <img src={qris} alt="Kode QRIS Joverse Studio" width={450} height={450} loading="lazy" className="w-full max-w-[20rem] justify-self-center rounded-lg bg-white p-4" />
+          <img src={qris} alt="Kode QRIS Joverse Studio" width={450} height={450} loading="lazy" className="w-full max-w-[17rem] justify-self-center md:justify-self-end rounded-lg bg-white p-4" />
         </div>
       </section>
       <section className="section border-t border-line">
-        <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.7fr]">
+        <div className="wrap grid gap-6 lg:grid-cols-[1fr_2fr]">
           <h2 className="h2">Pertanyaan umum</h2>
           <div>
             {FAQ.map(([q, a]) => (
               <details key={q} className="group border-t border-line first:border-t-0">
-                <summary className="h3 flex min-h-[4rem] cursor-pointer list-none items-center justify-between gap-5 py-4 font-semibold">
+                <summary className="h3 flex min-h-[3.5rem] cursor-pointer list-none items-center justify-between gap-5 py-3 font-semibold">
                   {q}
                   <Plus className="h-5 w-5 shrink-0 text-mid transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
                 </summary>

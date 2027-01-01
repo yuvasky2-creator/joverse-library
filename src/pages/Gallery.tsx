@@ -43,9 +43,9 @@ export const Gallery: React.FC = () => {
   return (
     <>
       <PageHead title="Galeri">Foto karya studio: map, lingkungan, model 3D, dan aset. Buka satu karya untuk melihat semua fotonya.</PageHead>
-      <div className="wrap pb-28">
+      <div className="wrap pb-14 lg:pb-20">
         <h2 className="sr-only">Daftar karya</h2>
-        <div role="group" aria-label="Saring kategori" className="mb-8 flex flex-wrap gap-2">
+        <div role="group" aria-label="Saring kategori" className="mb-6 flex flex-wrap gap-2">
           {["", ...GALLERY_CATEGORIES].map((c) => (
             <button key={c} type="button" className="chip" aria-pressed={category === c} onClick={() => setCategory(c)}>
               {c ? galleryLabel(c) : "Semua"}
@@ -85,7 +85,7 @@ export const PostPage: React.FC<{ slug: string }> = ({ slug }) => {
 
   if (!p) {
     return (
-      <div className="wrap min-h-[70svh] pb-28 pt-36">
+      <div className="wrap min-h-[70svh] pb-14 lg:pb-20 pt-28">
         {error ? (
           <>
             <h1 className="h1 mb-10">Karya tidak ditemukan</h1>
@@ -114,8 +114,8 @@ export const PostPage: React.FC<{ slug: string }> = ({ slug }) => {
   const coverCaption = p.photos.find((x) => x.id === p.cover.id)?.caption;
 
   return (
-    <article className="pb-28">
-      <div className="wrap pb-8 pt-32 lg:pt-36">
+    <article className="pb-14 lg:pb-20">
+      <div className="wrap pb-6 pt-28 lg:pt-32">
         {preview && !p.published && <p className="mb-4 inline-block rounded bg-amber px-3 py-1 font-semibold text-ink">Pratinjau draf</p>}
         <h1 className="h1 max-w-[12em] break-words">
           <SplitText>{p.title}</SplitText>
