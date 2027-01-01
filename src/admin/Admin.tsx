@@ -346,7 +346,7 @@ const Shell: React.FC<{ path: string; owner: string; onLogout: () => void }> = (
   }, [path]);
   return (
     <div className="lg:grid lg:min-h-screen lg:grid-cols-[16.5rem_1fr]">
-      <aside className="side z-30 bg-ink text-[#eef3ff] lg:sticky lg:top-0 lg:h-screen">
+      <aside className="side z-30 bg-ink text-[#f4f4f6] lg:sticky lg:top-0 lg:h-screen">
         <div className="flex h-full flex-col p-3 lg:p-4">
           <div className="flex items-center justify-between">
             <Link href="/admin" className="flex min-h-[2.75rem] items-center gap-3 px-1">
@@ -364,7 +364,7 @@ const Shell: React.FC<{ path: string; owner: string; onLogout: () => void }> = (
                 href={href}
                 onClick={() => setOpen(false)}
                 aria-current={href === current ? "page" : undefined}
-                className="mb-1 flex min-h-[2.9rem] items-center gap-3 rounded px-3 font-semibold text-[#b9c6e4] hover:bg-white/[0.07] hover:text-white aria-[current]:bg-blue aria-[current]:text-white"
+                className="mb-1 flex min-h-[2.9rem] items-center gap-3 rounded px-3 font-semibold text-[#a6a7af] hover:bg-white/[0.07] hover:text-white aria-[current]:bg-accent aria-[current]:text-white"
               >
                 <Icon className="h-5 w-5" aria-hidden="true" /> {label}
               </Link>

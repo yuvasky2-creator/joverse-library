@@ -81,7 +81,7 @@ const Prices: React.FC = () => {
                     <span>
                       <h3 className="h3 flex flex-wrap items-center gap-2">
                         {s.title}
-                        {s.label && <span className="rounded bg-blue px-2 py-1 text-[0.8rem] leading-none text-white">{s.label}</span>}
+                        {s.label && <span className="rounded bg-accent px-2 py-1 text-[0.8rem] leading-none text-ink">{s.label}</span>}
                       </h3>
                       <span className="mt-1 block tabular-nums text-[0.9rem] text-mid min-[360px]:whitespace-nowrap">{priceText(s)}</span>
                     </span>
@@ -146,7 +146,7 @@ export const Closing: React.FC = () => {
     <section className="section border-t border-line">
       <div className="wrap">
         <div className="panel relative isolate overflow-hidden px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(34rem_20rem_at_88%_50%,rgb(43_92_255/0.34),transparent_70%)]" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(34rem_20rem_at_88%_50%,rgb(255_255_255/0.14),transparent_70%)]" />
           <img src={emblem} alt="" width={1100} height={1100} loading="lazy" className="absolute right-10 top-1/2 -z-10 hidden w-[16rem] -translate-y-1/2 md:block lg:right-16" />
           <h2 className="h1">Punya ide map? Kita bangun.</h2>
           <p className="mt-2 max-w-[52ch] text-mid md:max-w-[36ch] lg:max-w-[60ch]">Ceritakan konsepnya, harga dan jadwalnya dibahas di ticket Discord.</p>

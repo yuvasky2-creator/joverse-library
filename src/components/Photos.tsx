@@ -40,7 +40,7 @@ const Viewer: React.FC<{ photos: Photo[]; title: string; index: number; onMove: 
         if (e.key === "ArrowLeft") step(-1);
         if (e.key === "ArrowRight") step(1);
       }}
-      className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-[#030610] text-text"
+      className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-[#050506] text-text"
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-4 px-4 py-2.5 lg:px-6">

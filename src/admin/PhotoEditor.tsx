@@ -118,12 +118,12 @@ export const PhotoEditor: React.FC<Props> = ({ photos, coverId, onChange, onBusy
           setOver(false);
           void addFiles(e.dataTransfer.files);
         }}
-        className={`flex flex-wrap items-center justify-between gap-4 rounded border-2 border-dashed p-5 transition-colors ${over ? "border-blue bg-[#e8eeff]" : "border-text/30"}`}
+        className={`flex flex-wrap items-center justify-between gap-4 rounded border-2 border-dashed p-5 transition-colors ${over ? "border-accent bg-[#ececf0]" : "border-text/30"}`}
       >
         <div className="min-w-[14rem] flex-1">
           <p className="font-semibold">{progress ? `Mengunggah ${progress.done} dari ${progress.total} foto` : "Tarik foto ke sini, atau pilih dari perangkat"}</p>
           {progress ? (
-            <progress className="mt-2 h-2 w-full accent-blue" max={progress.total} value={progress.done} aria-label="Kemajuan unggahan" />
+            <progress className="mt-2 h-2 w-full accent-accent" max={progress.total} value={progress.done} aria-label="Kemajuan unggahan" />
           ) : (
             <p className="text-[0.95rem] text-mid">JPG, PNG, atau WebP. Boleh banyak sekaligus, sampai {MAX_PHOTOS} foto.</p>
           )}
@@ -184,7 +184,7 @@ export const PhotoEditor: React.FC<Props> = ({ photos, coverId, onChange, onBusy
                   setDragged(null);
                 }}
                 onDragEnd={() => setDragged(null)}
-                className={`rounded border bg-white ${cover ? "border-blue ring-1 ring-blue" : "border-line"} ${dragged === i ? "opacity-40" : ""}`}
+                className={`rounded border bg-white ${cover ? "border-accent ring-1 ring-accent" : "border-line"} ${dragged === i ? "opacity-40" : ""}`}
               >
                 <div className="relative cursor-grab">
                   <img src={p.srcSet?.split(" ")[0] ?? p.url} alt={p.caption || `Foto ${i + 1}`} loading="lazy" draggable={false} className="aspect-video w-full rounded-t bg-ink object-contain" />
@@ -201,7 +201,7 @@ export const PhotoEditor: React.FC<Props> = ({ photos, coverId, onChange, onBusy
                     <ArrowRight className="h-5 w-5" />
                   </IconButton>
                   <IconButton label={`Jadikan foto ${i + 1} sampul`} aria-pressed={cover} onClick={() => onChange((now) => ({ ...now, coverId: p.id }))}>
-                    <Star className={`h-5 w-5 ${cover ? "fill-blue text-blue" : ""}`} />
+                    <Star className={`h-5 w-5 ${cover ? "fill-accent text-accent" : ""}`} />
                   </IconButton>
                   <IconButton
                     label={`Ganti foto ${i + 1}`}

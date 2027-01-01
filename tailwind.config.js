@@ -4,13 +4,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#060914",
-        panel: "#0e1730",
-        raised: "#16213f",
+        ink: "#09090b",
+        panel: "#141416",
+        raised: "#1f1f23",
         line: "rgb(var(--line) / var(--line-a))",
         text: "rgb(var(--text) / <alpha-value>)",
         mid: "rgb(var(--mid) / <alpha-value>)",
-        blue: "#2b5cff",
+        accent: "rgb(var(--accent) / <alpha-value>)",
         sky: "rgb(var(--sky) / <alpha-value>)",
         amber: "#ffb35c",
         red: "#ff8f8f",

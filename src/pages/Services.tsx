@@ -25,7 +25,7 @@ const ServiceCard: React.FC<{ service: Service }> = ({ service: s }) => {
         <div className="min-w-0 self-center">
           <h3 id={`${s.id}-judul`} className="h2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {s.title}
-            {s.label && <span className="rounded bg-blue px-2.5 py-1.5 text-[0.8rem] leading-none tracking-normal text-white">{s.label}</span>}
+            {s.label && <span className="rounded bg-accent px-2.5 py-1.5 text-[0.8rem] leading-none tracking-normal text-ink">{s.label}</span>}
           </h3>
           <p className="mt-1.5 whitespace-pre-line text-[0.95rem] text-mid">{s.description}</p>
         </div>

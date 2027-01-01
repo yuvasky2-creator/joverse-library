@@ -11,11 +11,12 @@
 }
 
 :root {
-  --text: 238 243 255;
-  --mid: 168 182 212;
-  --sky: 148 180 255;
-  --line: 176 200 255;
-  --line-a: 0.13;
+  --text: 244 244 246;
+  --mid: 166 167 175;
+  --sky: 226 227 232;
+  --accent: 236 237 241;
+  --line: 255 255 255;
+  --line-a: 0.1;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
@@ -24,7 +25,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    background: #060914;
+    background: #09090b;
   }
   body {
     @apply font-sans text-text antialiased;
@@ -42,8 +43,8 @@
   p { text-wrap: pretty; }
   [id] { scroll-margin-top: 7rem; }
   :focus-visible { outline: 3px solid rgb(var(--sky)); outline-offset: 3px; border-radius: 4px; }
-  ::selection { background: #2b5cff; color: #fff; }
-  dialog::backdrop { background: rgb(3 6 16 / 0.82); }
+  ::selection { background: #ececf1; color: #09090b; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.82); }
   summary::-webkit-details-marker { display: none; }
 }
 
@@ -65,11 +66,11 @@
   .btn:disabled { @apply cursor-not-allowed opacity-55; }
   .btn svg { @apply h-[1.15rem] w-[1.15rem] shrink-0; }
   .btn-main {
-    @apply text-white;
-    background: linear-gradient(#3f6bfb, #2149e0);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 22px -10px rgb(43 92 255 / 0.75);
+    @apply text-ink;
+    background: linear-gradient(#ffffff, #c9cad1);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.14), 0 10px 26px -14px rgb(255 255 255 / 0.5);
   }
-  .btn-main:hover:not(:disabled) { filter: brightness(0.92); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 12px 28px -8px rgb(43 92 255 / 0.9); }
+  .btn-main:hover:not(:disabled) { filter: brightness(0.93); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.14), 0 14px 32px -12px rgb(255 255 255 / 0.6); }
   .btn-line { @apply border border-text/[0.18] bg-text/[0.05] hover:border-text/40 hover:bg-text/10; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); }
   .btn-sm { @apply min-h-[2.75rem] px-4 text-[0.9rem]; }
   .link {
@@ -87,33 +88,33 @@
   .field {
     @apply block min-h-[3rem] w-full rounded border border-text/[0.18] bg-text/[0.05] px-4 py-2.5 text-base text-text transition-colors placeholder:text-mid hover:border-text/40;
   }
-  select.field option { color: #0a1328; background: #fff; }
+  select.field option { color: #09090b; background: #fff; }
   .chip {
     @apply inline-flex min-h-[2.75rem] cursor-pointer items-center whitespace-nowrap rounded border border-line bg-text/[0.03] px-4 text-[0.9rem] font-semibold text-mid transition-colors hover:border-text/40 hover:text-text;
   }
-  .chip[aria-pressed="true"] { @apply border-blue bg-blue/20 text-text; }
+  .chip[aria-pressed="true"] { @apply border-accent/60 bg-accent/[0.14] text-text; }
 
   /* Kaca buram: hanya untuk lapisan yang melayang di atas isi. */
   .glass {
-    background: rgb(12 18 38 / 0.76);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    backdrop-filter: blur(28px) saturate(190%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(176 200 255 / 0.1), 0 14px 40px -18px rgb(0 0 0 / 0.8);
+    background: rgb(19 19 21 / 0.76);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(28px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 14px 40px -18px rgb(0 0 0 / 0.8);
   }
   /* Kartu isi: kilau di tepi atas yang sama, tanpa blur supaya ringan. */
   .panel {
     @apply rounded-lg;
-    background: linear-gradient(rgb(148 180 255 / 0.085), rgb(148 180 255 / 0.035));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 0 0 1px rgb(176 200 255 / 0.1);
+    background: radial-gradient(120% 70% at 18% -12%, rgb(255 255 255 / 0.07), transparent 60%), linear-gradient(rgb(28 28 31 / 0.92), rgb(17 17 19 / 0.92));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 18px 40px -30px #000;
   }
   a.panel { transition: box-shadow 0.25s, transform 0.35s var(--out); }
-  a.panel:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(110 150 255 / 0.5), 0 20px 44px -24px rgb(43 92 255 / 0.65); }
+  a.panel:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 20px 44px -24px rgb(255 255 255 / 0.22); }
 
   .shot { @apply relative block overflow-hidden rounded bg-panel; }
   .shot img { @apply block h-full w-full object-cover; transition: transform 0.7s var(--out); }
   .group:hover .shot img { transform: scale(1.03); }
   /* Alas untuk maket 3D dan gambar yang belum ada. */
-  .stage { background: radial-gradient(75% 65% at 50% 62%, rgb(43 92 255 / 0.34), transparent 75%), #0a1126; }
+  .stage { background: radial-gradient(75% 65% at 50% 62%, rgb(255 255 255 / 0.17), transparent 75%), #111113; }
   .skeleton { @apply rounded-lg bg-panel; animation: pulse 1.6s ease-in-out infinite; }
 }
 
@@ -123,16 +124,25 @@
   html.site { font-size: max(100%, 0.84vw); }
 }
 
-/* Cahaya latar, diam di tempat saat halaman digulir. */
+/* Latar: cahaya abu-abu lembut, garis kisi tipis yang memudar, dan tepi yang menggelap. Diam saat halaman digulir. */
 .aura {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
   background:
-    radial-gradient(52rem 38rem at 88% -6%, rgb(43 92 255 / 0.3), transparent 70%),
-    radial-gradient(44rem 34rem at -8% 62%, rgb(43 92 255 / 0.13), transparent 70%);
+    radial-gradient(68rem 48rem at 80% -12%, rgb(255 255 255 / 0.24), transparent 66%),
+    radial-gradient(48rem 42rem at -8% 40%, rgb(200 202 212 / 0.17), transparent 70%),
+    radial-gradient(60rem 40rem at 72% 114%, rgb(200 202 212 / 0.13), transparent 70%);
 }
+.aura::before, .aura::after { content: ""; position: absolute; inset: 0; }
+.aura::before {
+  background-image: linear-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
+  -webkit-mask-image: radial-gradient(80% 75% at 72% 12%, #000, transparent 80%);
+  mask-image: radial-gradient(80% 75% at 72% 12%, #000, transparent 80%);
+}
+.aura::after { background: radial-gradient(120% 95% at 50% 38%, transparent 58%, rgb(0 0 0 / 0.5)); }
 .emblem { position: relative; aspect-ratio: 1; }
 .emblem img, .emblem canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.5s; }
-.emblem::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(rgb(43 92 255 / 0.38), transparent 68%); }
+.emblem::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(rgb(255 255 255 / 0.2), transparent 68%); }
 
 .word { display: inline-block; overflow: clip; overflow-clip-margin: 0.14em; vertical-align: top; }
 .word > span { display: inline-block; animation: word 0.8s var(--out) calc(var(--i) * 40ms) backwards; }

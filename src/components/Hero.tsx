@@ -53,7 +53,7 @@ export const Hero: React.FC = () => {
       {/* Garis antar angka berasal dari celah 1 px di atas latar, jadi tetap rapi di 2 maupun 4 kolom. */}
       <dl className="mt-6 grid min-h-[5.5rem] grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:mt-8 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
         {numbers.map(([value, label]) => (
-          <div key={label} className="flex flex-col-reverse justify-end bg-[#0a1020] px-4 py-4 sm:px-6 lg:py-5">
+          <div key={label} className="flex flex-col-reverse justify-end bg-[#121214] px-4 py-4 sm:px-6 lg:py-5">
             <dt className="text-[0.85rem] text-mid sm:text-[0.9rem]">{label}</dt>
             <dd className="whitespace-nowrap text-xl font-bold tabular-nums lg:text-2xl">{value}</dd>
           </div>
